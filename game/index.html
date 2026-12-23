@@ -3,9 +3,9 @@
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#87b5d9;font-family:Georgia,'Times New Roman',serif;color:#fff}
 #c{position:fixed;inset:0}canvas{display:block}
 .panel{background:rgba(16,24,40,.72);border:1px solid rgba(255,215,150,.55);border-radius:12px;backdrop-filter:blur(4px);box-shadow:0 4px 24px rgba(0,0,0,.35)}
-#hud{position:fixed;top:14px;left:14px;padding:10px 14px;max-width:430px;pointer-events:none}
+#hud{position:fixed;top:14px;left:14px;padding:10px 14px;max-width:470px;pointer-events:none}
 #hud h1{font-size:19px;margin:0;letter-spacing:.5px;color:#ffe3a3}#obj{font-size:16.5px;font-weight:bold;margin-top:4px;line-height:1.35}
-#meta{font-size:12.5px;opacity:.92;margin-top:4px;font-family:Verdana,sans-serif}
+#meta{font-size:12px;opacity:.92;margin-top:4px;font-family:Verdana,sans-serif}
 #compass{position:fixed;top:14px;left:50%;transform:translateX(-50%);padding:5px 18px;font-family:Verdana,sans-serif;font-size:13px;letter-spacing:3px;pointer-events:none}
 #mini{position:fixed;right:14px;bottom:14px;border-radius:50%;border:2px solid rgba(255,227,163,.8);box-shadow:0 4px 24px rgba(0,0,0,.4)}
 #hint{position:fixed;left:14px;bottom:14px;padding:7px 12px;font-family:Verdana,sans-serif;font-size:12px;pointer-events:none}
@@ -23,8 +23,22 @@ button:hover{filter:brightness(1.08)}
 #mapwrap{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(8,12,28,.72);z-index:4}
 #bigmap{border:2px solid rgba(255,227,163,.85);border-radius:14px;cursor:pointer;max-height:94vh;max-width:94vw;width:auto;height:auto}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:6}
+#loading{position:fixed;inset:0;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;background:linear-gradient(#7fb2dc,#cfe6f5);z-index:9;color:#17324f;font-size:20px}
+#loading .bar{width:260px;height:10px;border:2px solid #b98a3e;border-radius:6px;overflow:hidden;background:rgba(255,255,255,.5)}
+#loading .fill{height:100%;width:30%;background:linear-gradient(90deg,#e8a94e,#ffd98a);animation:loadslide 1.1s ease-in-out infinite alternate}
+@keyframes loadslide{from{margin-left:0}to{margin-left:70%}}
+#tutorial{position:fixed;left:50%;bottom:9%;transform:translateX(-50%);padding:12px 20px;display:none;z-index:7;text-align:center;max-width:520px}
+#tutorial .step{font-family:Verdana,sans-serif;font-size:12px;color:#ffd98a;letter-spacing:2px}
+#tutorial .txt{font-size:17px;margin:4px 0 8px}
+.smallbtn{font-size:14px;padding:8px 18px;border-radius:8px}
+#settings{margin:14px auto 4px;font-family:Verdana,sans-serif;font-size:13px;display:flex;gap:18px;justify-content:center;flex-wrap:wrap;align-items:center}
+#settings input[type=range]{width:110px;accent-color:#e8a94e}
+#saved{color:#bfe3b0}
 </style></head><body>
 <div id="c"></div><div id="flash"></div>
+<div id="loading"><div>✦ AERALIS</div><div class="bar"><div class="fill"></div></div><div style="font-size:14px">Menyiapkan kepulauan langit…</div></div>
+<div id="tutorial" class="panel"><div class="step" id="tutstep"></div><div class="txt" id="tuttxt"></div><button class="smallbtn" id="tutskip">Lewati tutorial</button></div>
+<div id="ending" class="overlay" style="display:none"><div class="card panel"><h1>Festival Angin</h1><h2>Empat quest selesai — kepulauan berterima kasih</h2><p id="endingtxt"></p><p><button id="endingbtn">Lanjut Menjelajah</button></p></div></div>
 <div id="hud" class="panel"><h1>✦ AERALIS · Kepulauan Langit</h1><div id="obj"></div><div id="meta"></div></div>
 <div id="compass" class="panel">U · TL · T · TG · S · BD · B · BL</div>
 <canvas id="mini" width="168" height="168"></canvas>
@@ -33,19 +47,24 @@ button:hover{filter:brightness(1.08)}
 <div id="mapwrap"><canvas id="bigmap" width="860" height="860"></canvas></div>
 <div id="menu" class="overlay"><div class="card panel">
 <h1>AERALIS</h1><h2>Kepulauan Langit — desa di atas awan, air terjun jatuh ke langit</h2>
-<p>Tiga belas pulau melayang di atas laut awan: desa hub, hutan jamur bercahaya, gurun kristal, puncak beku, bara vulkanik, reruntuhan kuno, danau langit, dan mercusuar di ujung dunia. Antar paket antar-pulau, balapan menembus cincin langit, kumpulkan 39 kristal, foto landmark — atau terbang saja naik naga anginmu.</p>
+<p>Dua puluh tujuh pulau bernama melayang di atas laut awan: desa hub, hutan jamur bercahaya, gurun kristal, puncak beku, bara vulkanik, reruntuhan kuno, danau langit, mercusuar di ujung dunia, sampai air terjun raksasa di utara. Selesaikan 4 quest warga, antar paket antar-pulau, balapan menembus cincin langit, kumpulkan 63 kristal, foto 9 landmark — atau terbang saja naik naga anginmu.</p>
 <p class="keys"><b class="k">W A S D</b> jalan / terbang &nbsp; <b class="k">Mouse</b> kamera (klik tahan / roda zoom)<br>
 <b class="k">Shift</b> lari / boost &nbsp; <b class="k">Space</b> lompat, tahan saat jatuh = glider, naik saat terbang<br>
 <b class="k">F</b> naik/turun naga &nbsp; <b class="k">C</b> turun terbang &nbsp; <b class="k">G</b> raungan naga<br>
 <b class="k">E</b> interaksi &nbsp; <b class="k">M</b> peta + fast travel &nbsp; <b class="k">1–9</b> hub &nbsp; <b class="k">H</b> bantuan &nbsp; <b class="k">N</b> mute</p>
-<p><button id="start">Mulai Terbang ✦</button></p>
-<p style="font-size:12px;opacity:.85">Desktop keyboard + mouse · dunia radius 94.000 unit (100× luas Sable Dawn) · 27 pulau bernama · chunk streaming</p>
+<p><button id="start">Mulai Terbang ✦</button> <button id="tutbtn" class="smallbtn">Tutorial</button> <button id="wipebtn" class="smallbtn">Hapus Progres</button></p>
+<div id="settings"><label>Volume <input type="range" id="setvol" min="0" max="100" value="80"></label><label>Sensitivitas kamera <input type="range" id="setsens" min="50" max="150" value="100"></label><label><input type="checkbox" id="setshadow" checked> Bayangan</label><span id="savestate"></span></div>
+<p style="font-size:12px;opacity:.85">Desktop keyboard + mouse · dunia diameter 265,9 km (200× luas Sable Dawn, 1 unit = 1 meter) · 27 pulau bernama · chunk streaming</p>
 </div></div>
 <script src="vendor/three.min.js"></script>
 <script>
 'use strict';window.__timing={start:performance.now()};
 /* ============ AERALIS: Kepulauan Langit — fondasi open world pulau terbang ============ */
-const WORLD_R=94000, CHUNK=2048, LOAD_R=2, PATH_W=10, BRIDGE_W=8;
+const WORLD_R=132936, CHUNK=2048, LOAD_R=2, PATH_W=10, BRIDGE_W=8;
+/* skala terkunci: 1 unit = 1 meter di peta. Radius 132.936 m = 132,9 km, diameter 265.872 m = 265,9 km,
+   luas pi*132936^2 = 55.518.162.844 m2 = 200,0x Sable Dawn (radius 9.400 m). Karakter/bangunan gaya diorama
+   diperbesar agar terbaca; kecepatan di bawah adalah kecepatan gameplay m/detik. */
+const SPEED={walk:62,run:118,glider:235,dragonCruise:720,dragonBoost:1250,dragonIdle:300,climb:330};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
 const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
 function hash2(x,z){let h=Math.sin(x*127.1+z*311.7)*43758.5453;return h-Math.floor(h)}
@@ -56,32 +75,32 @@ function vnoise(x,z){const xi=Math.floor(x),zi=Math.floor(z),xf=x-xi,zf=z-zi,u=s
 function fbm(x,z){return vnoise(x,z)*.55+vnoise(x*2.13+7,z*2.13+3)*.3+vnoise(x*4.7+13,z*4.7+9)*.15}
 const ISLANDS=[
  {name:'Desa Langit Aeralis',x:0,z:0,r:5200,y:0,biome:'village',peak:60},
- {name:'Hutan Jamur Bercahaya',x:-11000,z:-8000,r:4200,y:350,biome:'mushroom',peak:90},
- {name:'Gurun Kristal',x:13000,z:7000,r:4600,y:-250,biome:'crystaldesert',peak:70},
- {name:'Puncak Beku',x:-18000,z:11000,r:4800,y:700,biome:'snow',peak:260},
- {name:'Bara Vulkanik',x:9000,z:-19000,r:5000,y:150,biome:'volcano',peak:620},
- {name:'Reruntuhan Kuno',x:-28000,z:-16000,r:4600,y:500,biome:'ruins',peak:80},
- {name:'Danau Langit',x:24000,z:-11000,r:4400,y:250,biome:'lake',peak:70},
- {name:'Hutan Hujan Air Terjun',x:-9000,z:26000,r:5400,y:100,biome:'rainforest',peak:140},
- {name:'Savana Angin',x:32000,z:16000,r:5000,y:-100,biome:'savana',peak:50},
- {name:'Mercusuar Langit',x:44000,z:-28000,r:3000,y:450,biome:'lighthouse',peak:60},
- {name:'Pasar Terapung Udara',x:-36000,z:3000,r:4200,y:200,biome:'market',peak:45},
- {name:'Karst Kristal Biru',x:20000,z:32000,r:4800,y:600,biome:'karst',peak:300},
- {name:'Kampung Nelayan Awan',x:-22000,z:-34000,r:4000,y:-350,biome:'fishing',peak:55},
- {name:'Kota Pelabuhan Senja',x:58000,z:18000,r:5400,y:120,biome:'village',peak:70},
- {name:'Taman Bunga Langit',x:-52000,z:30000,r:4600,y:300,biome:'lake',peak:65},
- {name:'Perpustakaan Awan',x:62000,z:-34000,r:4400,y:520,biome:'ruins',peak:90},
- {name:'Kebun Teh Terbang',x:-64000,z:-22000,r:5200,y:180,biome:'rainforest',peak:130},
- {name:'Observatorium Bintang',x:30000,z:62000,r:4200,y:780,biome:'karst',peak:320},
- {name:'Desa Kincir Angin',x:-30000,z:58000,r:5000,y:60,biome:'savana',peak:55},
- {name:'Tambang Kristal Ungu',x:68000,z:42000,r:4600,y:-120,biome:'crystaldesert',peak:85},
- {name:'Kuil Matahari Terbit',x:-70000,z:8000,r:4400,y:420,biome:'ruins',peak:110},
- {name:'Pelabuhan Paus Langit',x:12000,z:-68000,r:4800,y:-280,biome:'fishing',peak:60},
- {name:'Hutan Pinus Aurora',x:-48000,z:-52000,r:5000,y:640,biome:'snow',peak:280},
- {name:'Pasar Malam Terapung',x:52000,z:-58000,r:4600,y:220,biome:'market',peak:50},
- {name:'Air Terjun Raksasa',x:-12000,z:72000,r:5600,y:260,biome:'rainforest',peak:170},
- {name:'Benteng Awan Timur',x:76000,z:-8000,r:4200,y:380,biome:'lighthouse',peak:80},
- {name:'Ladang Lavender Langit',x:-76000,z:-36000,r:5000,y:40,biome:'savana',peak:45}];
+ {name:'Hutan Jamur Bercahaya',x:-15600,z:-11300,r:4200,y:350,biome:'mushroom',peak:90},
+ {name:'Gurun Kristal',x:18400,z:9900,r:4600,y:-250,biome:'crystaldesert',peak:70},
+ {name:'Puncak Beku',x:-25500,z:15600,r:4800,y:700,biome:'snow',peak:260},
+ {name:'Bara Vulkanik',x:12700,z:-26900,r:5000,y:150,biome:'volcano',peak:620},
+ {name:'Reruntuhan Kuno',x:-39600,z:-22600,r:4600,y:500,biome:'ruins',peak:80},
+ {name:'Danau Langit',x:33900,z:-15600,r:4400,y:250,biome:'lake',peak:70},
+ {name:'Hutan Hujan Air Terjun',x:-12700,z:36800,r:5400,y:100,biome:'rainforest',peak:140},
+ {name:'Savana Angin',x:45300,z:22600,r:5000,y:-100,biome:'savana',peak:50},
+ {name:'Mercusuar Langit',x:62200,z:-39600,r:3000,y:450,biome:'lighthouse',peak:60},
+ {name:'Pasar Terapung Udara',x:-50900,z:4200,r:4200,y:200,biome:'market',peak:45},
+ {name:'Karst Kristal Biru',x:28300,z:45300,r:4800,y:600,biome:'karst',peak:300},
+ {name:'Kampung Nelayan Awan',x:-31100,z:-48100,r:4000,y:-350,biome:'fishing',peak:55},
+ {name:'Kota Pelabuhan Senja',x:82000,z:25500,r:5400,y:120,biome:'village',peak:70},
+ {name:'Taman Bunga Langit',x:-73500,z:42400,r:4600,y:300,biome:'lake',peak:65},
+ {name:'Perpustakaan Awan',x:87700,z:-48100,r:4400,y:520,biome:'ruins',peak:90},
+ {name:'Kebun Teh Terbang',x:-90500,z:-31100,r:5200,y:180,biome:'rainforest',peak:130},
+ {name:'Observatorium Bintang',x:42400,z:87700,r:4200,y:780,biome:'karst',peak:320},
+ {name:'Desa Kincir Angin',x:-42400,z:82000,r:5000,y:60,biome:'savana',peak:55},
+ {name:'Tambang Kristal Ungu',x:96200,z:59400,r:4600,y:-120,biome:'crystaldesert',peak:85},
+ {name:'Kuil Matahari Terbit',x:-99000,z:11300,r:4400,y:420,biome:'ruins',peak:110},
+ {name:'Pelabuhan Paus Langit',x:17000,z:-96200,r:4800,y:-280,biome:'fishing',peak:60},
+ {name:'Hutan Pinus Aurora',x:-67900,z:-73500,r:5000,y:640,biome:'snow',peak:280},
+ {name:'Pasar Malam Terapung',x:73500,z:-82000,r:4600,y:220,biome:'market',peak:50},
+ {name:'Air Terjun Raksasa',x:-17000,z:101800,r:5600,y:260,biome:'rainforest',peak:170},
+ {name:'Benteng Awan Timur',x:107500,z:-11300,r:4200,y:380,biome:'lighthouse',peak:80},
+ {name:'Ladang Lavender Langit',x:-107500,z:-50900,r:5000,y:40,biome:'savana',peak:45}];
 /* rute langit antar-pulau (penanda melayang + garis di peta) */
 const SKY_ROUTES=[[0,1],[0,2],[0,7],[0,10],[1,5],[2,8],[3,7],[4,6],[5,16],[6,9],[8,13],[10,12],[11,19],[13,22],[14,25],[15,20],[17,21],[18,23],[19,26],[20,24],[21,25],[22,13],[23,18],[24,15],[0,13]];
 const __fillCache=new Map();
@@ -131,7 +150,7 @@ renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmic
 document.getElementById('c').appendChild(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x8ec8e8);
 scene.fog=new THREE.Fog(0xa8cfe8,2600,34000);
-const camera=new THREE.PerspectiveCamera(36,innerWidth/innerHeight,.5,420000);
+const camera=new THREE.PerspectiveCamera(36,innerWidth/innerHeight,.5,620000);
 const hemi=new THREE.HemisphereLight(0xcfe8ff,0x6a7a52,.85);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff2d8,1.55);sun.castShadow=true;
 sun.shadow.mapSize.set(1536,1536);sun.shadow.camera.left=-950;sun.shadow.camera.right=950;
@@ -196,7 +215,7 @@ const moonSpr=new THREE.Sprite(new THREE.SpriteMaterial({map:canvasTex(128,128,g
  g.fillStyle='rgba(180,190,220,.7)';[[50,52,9],[76,74,7],[64,44,5]].forEach(c=>{g.beginPath();g.arc(c[0],c[1],c[2],0,7);g.fill()})}),transparent:true,depthWrite:false,fog:false}));
 moonSpr.scale.set(5200,5200,1);scene.add(moonSpr);
 const starGeo=new THREE.BufferGeometry();{const p=[];const R=rng(42);for(let i=0;i<1600;i++){const th=R()*Math.PI*2,ph=Math.acos(R()*.95);
- p.push(Math.sin(ph)*Math.cos(th)*150000,Math.cos(ph)*150000,Math.sin(ph)*Math.sin(th)*150000)}
+ p.push(Math.sin(ph)*Math.cos(th)*260000,Math.cos(ph)*260000,Math.sin(ph)*Math.sin(th)*260000)}
  starGeo.setAttribute('position',new THREE.Float32BufferAttribute(p,3))}
 const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xffffff,size:260,sizeAttenuation:true,transparent:true,opacity:0,fog:false,depthWrite:false}));
 scene.add(stars);
@@ -216,12 +235,12 @@ const puffTex=canvasTex(256,256,g=>{const R=rng(11);
  const m=g.createRadialGradient(128,128,30,128,128,128);
  m.addColorStop(0,'rgba(0,0,0,1)');m.addColorStop(1,'rgba(0,0,0,0)');
  g.fillStyle=m;g.fillRect(0,0,256,256)});
-const cloudSea=new THREE.Mesh(new THREE.PlaneGeometry(520000,520000),
+const cloudSea=new THREE.Mesh(new THREE.PlaneGeometry(760000,760000),
  new THREE.MeshBasicMaterial({map:(()=>{const t=cloudTex.clone();t.needsUpdate=true;t.repeat.set(30,30);return t})(),transparent:true,opacity:.97,depthWrite:false,color:0xeaf4fc}));
 cloudSea.rotation.x=-Math.PI/2;cloudSea.position.y=-950;cloudSea.renderOrder=1;scene.add(cloudSea);
 const cloudPuffs=[];{const R=rng(99);const mat=new THREE.SpriteMaterial({map:puffTex,transparent:true,opacity:.75,depthWrite:false});
  for(let i=0;i<90;i++){const s=new THREE.Sprite(mat);const sc=1800+R()*4200;s.scale.set(sc,sc*.42,1);
-  s.position.set((R()-.5)*190000,-700+R()*1500,(R()-.5)*190000);s.userData.v=6+R()*14;scene.add(s);cloudPuffs.push(s)}}
+  s.position.set((R()-.5)*270000,-700+R()*1500,(R()-.5)*270000);s.userData.v=6+R()*14;scene.add(s);cloudPuffs.push(s)}}
 /* air terjun texture */
 const fallTex=canvasTex(128,256,g=>{g.fillStyle='rgba(165,215,245,.72)';g.fillRect(0,0,128,256);const R=rng(5);
  for(let i=0;i<70;i++){g.strokeStyle=`rgba(220,245,255,${.25+R()*.6})`;g.lineWidth=1+R()*3;const x=R()*128;
@@ -781,7 +800,7 @@ function buildHero(I){const R=rng(hashStr('hero'+I.name));const grp=new THREE.Gr
     archG.add(mesh(GEO.cone,M.std(0xc84a3a),x,208,0,44,38,44))});
   archG.add(mesh(GEO.box,MAT.wood,0,182,0,372,26,20));
   const archSign=new THREE.Mesh(new THREE.BoxGeometry(300,44,4),
-    new THREE.MeshStandardMaterial({map:textSign('✦ AERALIS ✦','kepulauan langit · 100× dunia'),roughness:.8}));
+    new THREE.MeshStandardMaterial({map:textSign('✦ AERALIS ✦','kepulauan langit · 200× dunia'),roughness:.8}));
   archSign.position.set(0,182,13);archG.add(archSign);
   for(let i=0;i<9;i++){const f=mesh(GEO.cone,M.std(CLOTH[i%CLOTH.length]),-128+i*32,150-Math.sin(i/8*Math.PI)*16,8,13,24,1.6);
     f.rotation.x=Math.PI;archG.add(f)}
@@ -886,11 +905,13 @@ function buildHero(I){const R=rng(hashStr('hero'+I.name));const grp=new THREE.Gr
       new THREE.MeshStandardMaterial({color:0x5aa8c8,roughness:.15,transparent:true,opacity:.9}));
      pond.geometry.userData.own=true;pond.rotation.x=-Math.PI/2;pond.position.set(x,g.y+2.5,z);grp.add(pond)}}
  /* ---- NPC + hewan + makhluk ---- */
- const npcs=[],npcCount={village:14,market:12,fishing:10,lake:6,ruins:5}[B]||5;
+ const NPC_ROLES={village:['Tabib Sari — tabib desa','Pak Bram — penjaga lonceng','Bu Mina — pemilik penginapan','Raka — kurir dermaga udara','Nenek Wulan — penenun sayap kain'],market:['Lila — kartografer langit','Pak Darma — pedagang rempah awan','Sinta — penjual balon udara'],fishing:['Nelayan Raka — penjaring awan','Bu Tini — pengasap ikan awan','Pak Jaka — pembuat jaring'],lake:['Dewi — penjaga danau','Pak Surya — pemancing tua'],ruins:['Arkeolog Nara — peneliti reruntuhan','Pak Bimo — penjaga gerbang kuno'],forest:['Penjaga Hutan Ayu','Pemburu Jamur Galih']};
+   const npcs=[],npcCount={village:14,market:12,fishing:10,lake:6,ruins:5}[B]||5;
  for(let i=0;i<npcCount;i++){const h=makeHuman(R,{hijab:R()<.3,hat:R()<.3,skirt:R()<.3,wings:R()<.22,child:R()<.14});
    const a=R()*6.28,d=I.r*(.06+R()*.3);
    const npc={h,x:I.x+Math.cos(a)*d,z:I.z+Math.sin(a)*d,tx:0,tz:0,mode:'idle',wait:R()*4,
-     greet:['Halo, penjelajah langit!','Angin bagus hari ini ya','Sudah lihat air terjunnya?','Naga kamu gagah sekali!','Mampir ke pasar, yuk'][i%5]};
+     greet:['Halo, penjelajah langit!','Angin bagus hari ini ya','Sudah lihat air terjunnya?','Naga kamu gagah sekali!','Mampir ke pasar, yuk'][i%5],
+     who:(NPC_ROLES[B]||NPC_ROLES.forest)[i%((NPC_ROLES[B]||NPC_ROLES.forest).length)]};
    npc.tx=npc.x;npc.tz=npc.z;grp.add(h);npcs.push(npc)}
  const chickens=[];if(['village','fishing','market'].includes(B))
    for(let i=0;i<7;i++){const c=makeChicken(R);const a=R()*6.28,d=180+R()*620;
@@ -922,7 +943,7 @@ function buildHero(I){const R=rng(hashStr('hero'+I.name));const grp=new THREE.Gr
    n.h.userData.umb.visible=raining;
    if(dp<95&&player.mode==='walk'){n.h.position.set(n.x,g.y,n.z);
      n.h.rotation.y=Math.atan2(dxp,dzp);poseHuman(n.h,'wave',t);
-     if(!n.greeted){n.greeted=true;showToast('💬 "'+n.greet+'"',2600)}continue}
+     if(!n.greeted){n.greeted=true;showToast(n.who+': "'+n.greet+'"',3000)}continue}
    if(dp>260)n.greeted=false;
    n.wait-=dt;
    if(n.wait<=0){n.wait=3+R()*6;const a=R()*6.28,d=I.r*(.05+R()*.32);
@@ -986,6 +1007,57 @@ function toastTimer(){}
 let toastTO=null;
 function showToast(msg,ms=3200){const el=document.getElementById('toast');el.textContent=msg;el.style.display='block';
  clearTimeout(toastTO);toastTO=setTimeout(()=>el.style.display='none',ms)}
+/* ============ save aman + pengaturan persisten + tutorial (Aturan E/G) ============ */
+const SAVE_KEY='aeralis.save.v1',SAVE_BAK='aeralis.save.bak',SET_KEY='aeralis.settings.v1';
+let settings={volume:80,sens:100,shadow:true,muted:false};
+try{const raw=localStorage.getItem(SET_KEY);if(raw)settings={...settings,...JSON.parse(raw)}}catch(e){}
+let savedAt='',ended=false,tutorialStep=-1;
+function persistSettings(){try{localStorage.setItem(SET_KEY,JSON.stringify(settings))}catch(e){}
+ if(master)master.gain.value=settings.muted?0:settings.volume/100*.8;
+ renderer.shadowMap.enabled=settings.shadow;if(scene)scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})}
+function saveGame(quiet){if(!started)return;try{
+ const data={v:1,score,questIdx,questGot:QUESTS.map(q=>q.got),deliveryIdx,carrying,questTalks,questDone,fishCaught,
+  crystals:crystals.map((c,i)=>c.taken?i:-1).filter(i=>i>=0),photos:[...photosDone],
+  pos:{x:player.pos.x,y:player.pos.y,z:player.pos.z},timeOfDay,ended,tutorialDone:settings.tutorialDone||false};
+ const prev=localStorage.getItem(SAVE_KEY);if(prev)localStorage.setItem(SAVE_BAK,prev);
+ localStorage.setItem(SAVE_KEY,JSON.stringify(data));
+ savedAt=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+ if(!quiet)showToast('Progres tersimpan '+savedAt,1800)}catch(e){}}
+function loadGame(){let raw=null;try{raw=localStorage.getItem(SAVE_KEY)}catch(e){}
+ if(!raw)return false;let d=null;
+ try{d=JSON.parse(raw)}catch(e){try{d=JSON.parse(localStorage.getItem(SAVE_BAK));if(d)showToast('Save utama rusak — cadangan dipulihkan',4200)}catch(e2){}}
+ if(!d||d.v!==1)return false;
+ score=d.score||0;questIdx=Math.min(d.questIdx||0,QUESTS.length);
+ (d.questGot||[]).forEach((g,i)=>{if(QUESTS[i])QUESTS[i].got=g});
+ deliveryIdx=d.deliveryIdx||0;carrying=!!d.carrying;questTalks=d.questTalks||0;questDone=!!d.questDone;fishCaught=d.fishCaught||0;
+ (d.crystals||[]).forEach(i=>{if(crystals[i]){crystals[i].taken=true;crystals[i].m.visible=false}});
+ photosDone.clear();(d.photos||[]).forEach(i=>photosDone.add(i));
+ if(d.pos)player.pos.set(d.pos.x,d.pos.y,d.pos.z);
+ timeOfDay=d.timeOfDay??timeOfDay;ended=!!d.ended;settings.tutorialDone=!!d.tutorialDone;
+ dragonState.pos.set(player.pos.x+160,player.pos.y+11,player.pos.z+80);
+ updateChunks(player.pos.x,player.pos.z,true);updateHeroes(player.pos.x,player.pos.z);
+ if(window.__lanterns)window.__lanterns.visible=ended;
+ return true}
+const TUTORIAL=[{t:'Jalan dengan tombol W A S D — dekati warga desa',done:()=>keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD},
+ {t:'Tahan klik kiri + geser mouse untuk memutar kamera',done:()=>window.__camMoved},
+ {t:'Tekan F untuk naik naga angin di sampingmu',done:()=>player.mode==='mount'},
+ {t:'Tahan Space untuk terbang naik, W untuk maju',done:()=>player.mode==='mount'&&keys.Space},
+ {t:'Tekan M untuk membuka peta 27 pulau + fast travel',done:()=>mapOpen}];
+function startTutorial(){tutorialStep=0;showTutorial()}
+function showTutorial(){const el=document.getElementById('tutorial');
+ if(tutorialStep<0||tutorialStep>=TUTORIAL.length){el.style.display='none';
+   if(tutorialStep>=TUTORIAL.length){settings.tutorialDone=true;persistSettings();saveGame(true);
+     showToast('Tutorial selesai — selamat menjelajah Aeralis!',3600)}tutorialStep=-1;return}
+ el.style.display='block';document.getElementById('tutstep').textContent='TUTORIAL '+(tutorialStep+1)+' / '+TUTORIAL.length;
+ document.getElementById('tuttxt').textContent=TUTORIAL[tutorialStep].t}
+function endTutorial(){tutorialStep=-1;document.getElementById('tutorial').style.display='none';
+ settings.tutorialDone=true;persistSettings();saveGame(true)}
+function showEnding(){ended=true;if(window.__lanterns)window.__lanterns.visible=true;
+ document.getElementById('endingtxt').textContent='Tabib Sari, Pak Bram, Lila, dan panitia festival berterima kasih. Lampion festival kini menyala di Desa Langit. Skor akhir: '+score+' · kristal '+crystals.filter(c=>c.taken).length+'/63 · foto '+photosDone.size+'/9. Dunia tetap terbuka — delivery, balap, dan kristal menunggumu.';
+ document.getElementById('ending').style.display='flex';bell();saveGame(true)}
+addEventListener('error',e=>{const el=document.getElementById('loading');
+ if(el&&el.style.display!=='none'){el.innerHTML='<div>✦ AERALIS</div><div style="font-size:15px;max-width:420px;text-align:center">Kepulauan gagal dimuat di peramban ini. Coba muat ulang — progres tersimpan tidak hilang.</div><button onclick="location.reload()">Muat Ulang</button>'}});
+
 /* glow kota/desa jauh malam */
 const glowSprites=ISLANDS.filter(I=>['village','market','fishing'].includes(I.biome)).map(I=>{
  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:canvasTex(128,128,g=>{
@@ -1014,72 +1086,72 @@ for(let i=0;i<9;i++){const t=i/8,x=lerp(900,3300,t),z=lerp(420,2680,t)+Math.sin(
  const m=mesh(GEO.crystal,MAT.crystalPink,x,y,z,13,30,13);m.castShadow=false;scene.add(m);
  crystals.push({m,x,z,y,taken:false,ph:i*.8,trail:true})}
 let ringIdx=0,ringTimer=null;
-const photoSpots=[{name:'Air Terjun Desa Langit',x:3300,z:2700},{name:'Kristal Raksasa Gurun',x:13000,z:7000},
- {name:'Mercusuar Langit',x:44000,z:-28000},{name:'Kawah Bara Vulkanik',x:9000,z:-19000},
- {name:'Jamur Bercahaya',x:-11000,z:-8000},{name:'Kota Pelabuhan Senja',x:58000,z:18000},
- {name:'Air Terjun Raksasa',x:-12000,z:72000},{name:'Observatorium Bintang',x:30000,z:62000},
- {name:'Kuil Matahari Terbit',x:-70000,z:8000}];
+const photoSpots=[{name:'Air Terjun Desa Langit',x:3300,z:2700},{name:'Kristal Raksasa Gurun',x:18400,z:7000},
+ {name:'Mercusuar Langit',x:62200,z:-39600},{name:'Kawah Bara Vulkanik',x:12700,z:-26900},
+ {name:'Jamur Bercahaya',x:-15600,z:-8000},{name:'Kota Pelabuhan Senja',x:82000,z:25500},
+ {name:'Air Terjun Raksasa',x:-17000,z:101800},{name:'Observatorium Bintang',x:42400,z:87700},
+ {name:'Kuil Matahari Terbit',x:-99000,z:8000}];
 const photosDone=new Set();
-const deliveries=[{from:'Dermaga Udara Aeralis',x:2500,z:-1500,to:'Pasar Terapung Udara',tx:-36000,tz:3000},
- {from:'Pasar Terapung Udara',x:-36000,z:3000,to:'Kampung Nelayan Awan',tx:-22000,tz:-34000},
- {from:'Kampung Nelayan Awan',x:-22000,z:-34000,to:'Desa Langit Aeralis',tx:0,tz:0},
- {from:'Desa Langit Aeralis',x:2500,z:-1500,to:'Kota Pelabuhan Senja',tx:58000,tz:18000},
- {from:'Kota Pelabuhan Senja',x:58000,z:18000,to:'Pasar Malam Terapung',tx:52000,tz:-58000},
- {from:'Pasar Malam Terapung',x:52000,z:-58000,to:'Desa Langit Aeralis',tx:0,tz:0}];
+const deliveries=[{from:'Dermaga Udara Aeralis',x:2500,z:-1500,to:'Pasar Terapung Udara',tx:-50900,tz:3000},
+ {from:'Pasar Terapung Udara',x:-50900,z:3000,to:'Kampung Nelayan Awan',tx:-31100,tz:-48100},
+ {from:'Kampung Nelayan Awan',x:-31100,z:-48100,to:'Desa Langit Aeralis',tx:0,tz:0},
+ {from:'Desa Langit Aeralis',x:2500,z:-1500,to:'Kota Pelabuhan Senja',tx:82000,tz:25500},
+ {from:'Kota Pelabuhan Senja',x:82000,z:25500,to:'Pasar Malam Terapung',tx:73500,tz:-82000},
+ {from:'Pasar Malam Terapung',x:73500,z:-82000,to:'Desa Langit Aeralis',tx:0,tz:0}];
 let deliveryIdx=0,carrying=false,questTalks=0,questDone=false,fishCaught=0;
 /* rantai quest masuk akal: pemberi+alasan -> tujuan -> hadiah+dialog */
 const QUESTS=[
  {id:'herb',giver:'Tabib Sari di Desa Langit',why:'stok daun jamur bercahaya untuk obat demam habis',
-  text:'🌿 Quest: Tabib Sari butuh daun jamur bercahaya — kumpulkan 3 kristal hijau di Hutan Jamur (E di kristal)',
-  x:-11000,z:-8000,need:3,got:0,reward:180,
-  done:'💬 Tabib Sari: "Obatnya bisa kubuat malam ini. Terima kasih, penjelajah!" +180'},
+  text:'Quest: Tabib Sari butuh daun jamur bercahaya — kumpulkan 3 kristal hijau di Hutan Jamur (E di kristal)',
+  x:-15600,z:-8000,need:3,got:0,reward:180,
+  done:'Tabib Sari: "Obatnya bisa kubuat malam ini. Terima kasih, penjelajah!" +180'},
  {id:'lighthouse',giver:'Penjaga Mercusuar Pak Bram',why:'lensa mercusuar retak, kapal udara butuh panduan malam',
   text:'✦ Quest: Pak Bram minta periksa lensa Mercusuar Langit — terbang ke sana dan tekan E di menara',
-  x:44000,z:-28000,need:1,got:0,reward:200,
-  done:'💬 Pak Bram: "Cahayanya kembali. Kapal-kapal aman malam ini." +200'},
+  x:62200,z:-39600,need:1,got:0,reward:200,
+  done:'Pak Bram: "Cahayanya kembali. Kapal-kapal aman malam ini." +200'},
  {id:'cartographer',giver:'Kartografer Lila di Pasar Terapung',why:'peta langitnya kurang foto Air Terjun Raksasa',
-  text:'📸 Quest: Lila si kartografer butuh foto Air Terjun Raksasa untuk peta barunya (E di titik foto)',
-  x:-12000,z:72000,need:1,got:0,reward:220,
-  done:'💬 Lila: "Sempurna! Peta Aeralis akhirnya lengkap di sisi utara." +220'},
+  text:'Quest: Lila si kartografer butuh foto Air Terjun Raksasa untuk peta barunya (E di titik foto)',
+  x:-17000,z:101800,need:1,got:0,reward:220,
+  done:'Lila: "Sempurna! Peta Aeralis akhirnya lengkap di sisi utara." +220'},
  {id:'festival',giver:'Panitia Festival Angin',why:'balap cincin tahunan butuh pembuka lintasan',
-  text:'🏁 Quest: Festival Angin — selesaikan balap 8 cincin langit sebagai pembuka festival',
+  text:'Quest: Festival Angin — selesaikan balap 8 cincin langit sebagai pembuka festival',
   x:900,z:4300,need:1,got:0,reward:250,
-  done:'💬 Panitia: "Lintasan terbuka! Festival Angin resmi dimulai!" +250'}];
+  done:'Panitia: "Lintasan terbuka! Festival Angin resmi dimulai!" +250'}];
 let questIdx=0;
 function questObjective(){const q=QUESTS[questIdx];return q?{t:q.text,x:q.x,z:q.z}:null}
 function advanceQuest(n=1){const q=QUESTS[questIdx];if(!q)return;q.got+=n;
- if(q.got>=q.need){score+=q.reward;showToast(q.done,5200);chime(1046);questIdx++}}
+ if(q.got>=q.need){score+=q.reward;showToast(q.done,5200);chime(1046);questIdx++;saveGame(true);if(questIdx>=QUESTS.length&&!ended)setTimeout(showEnding,1600)}}
 function objective(){const qo=questObjective();
- if(!carrying)return{t:`📦 Ambil paket di ${deliveries[deliveryIdx].from} (E)`+(qo?' · '+qo.t:'')+` — F naga, Space glider`,
+ if(!carrying)return{t:`Ambil paket di ${deliveries[deliveryIdx].from} (E)`+(qo?' · '+qo.t:'')+`— F naga, Space glider`,
    x:deliveries[deliveryIdx].x,z:deliveries[deliveryIdx].z};
- return{t:`📦 Antar paket ke ${deliveries[deliveryIdx].to} (E saat sampai) · cincin balap ${ringIdx}/8 · kristal ${crystals.filter(c=>c.taken).length}/63`,
+ return{t:`Antar paket ke ${deliveries[deliveryIdx].to} (E saat sampai) · cincin balap ${ringIdx}/8 · kristal ${crystals.filter(c=>c.taken).length}/63`,
    x:deliveries[deliveryIdx].tx,z:deliveries[deliveryIdx].tz}}
 function nearestInteract(){const p=player.pos;let best=null;
  const consider=(d,label,fn)=>{if(d<300&&(!best||d<best.d))best={d,label,fn}};
  const del=deliveries[deliveryIdx];
  if(!carrying)consider(Math.hypot(p.x-del.x,p.z-del.z),'E — Ambil paket untuk '+del.to,()=>{
-   carrying=true;score+=20;showToast('📦 Paket diambil! Antar ke '+del.to);chime(660)});
+   carrying=true;score+=20;showToast('Paket diambil! Antar ke '+del.to);chime(660)});
  else consider(Math.hypot(p.x-del.tx,p.z-del.tz),'E — Serahkan paket',()=>{
    carrying=false;deliveryIdx=(deliveryIdx+1)%deliveries.length;score+=150;
-   showToast('✅ Paket terkirim! +150');chime(880)});
+   showToast('Paket terkirim! +150');chime(880);saveGame(true)});
  if(QUESTS[questIdx]&&QUESTS[questIdx].id==='lighthouse')
-   consider(Math.hypot(p.x-44000,p.z+28000),'E — Periksa lensa mercusuar untuk Pak Bram',()=>advanceQuest());
+   consider(Math.hypot(p.x-62200,p.z+39600),'E — Periksa lensa mercusuar untuk Pak Bram',()=>advanceQuest());
  photoSpots.forEach((s,i)=>{if(!photosDone.has(i))consider(Math.hypot(p.x-s.x,p.z-s.z),'E — Foto: '+s.name,()=>{
    photosDone.add(i);score+=80;if(s.name==='Air Terjun Raksasa'&&QUESTS[questIdx]&&QUESTS[questIdx].id==='cartographer')advanceQuest();const f=document.getElementById('flash');f.style.opacity=.9;
-   setTimeout(()=>f.style.opacity=0,130);showToast('📸 Foto '+s.name+' tersimpan! +80');chime(990)})});
- if(Math.hypot(p.x-24000,p.z+11000)<2400)consider(200,'E — Mancing di Danau Langit',()=>{
-   fishCaught++;score+=25;showToast('🎣 Dapat ikan awan ke-'+fishCaught+'! +25');chime(740)});
+   setTimeout(()=>f.style.opacity=0,130);showToast('Foto '+s.name+' tersimpan! +80');chime(990);saveGame(true)})});
+ if(Math.hypot(p.x-33900,p.z+15600)<2400)consider(200,'E — Mancing di Danau Langit',()=>{
+   fishCaught++;score+=25;showToast('Dapat ikan awan ke-'+fishCaught+'! +25');chime(740)});
  if(ISLANDS.some(I=>['village','market','fishing'].includes(I.biome)&&Math.hypot(p.x-I.x,p.z-I.z)<1900))
  consider(190,'E — Sapa warga terdekat (quest desa '+Math.min(questTalks,3)+'/3)',()=>{
    if(!questDone){questTalks++;score+=15;
-     if(questTalks>=3){questDone=true;score+=120;showToast('🏆 Quest desa selesai! +120')}
-     else showToast('💬 Warga senang disapa ('+questTalks+'/3)');chime(587)}
-   else showToast('💬 "Semoga angin baik menyertaimu!"')});
+     if(questTalks>=3){questDone=true;score+=120;showToast('Quest desa selesai! +120')}
+     else showToast('Warga senang disapa ('+questTalks+'/3)');chime(587)}
+   else showToast('"Semoga angin baik menyertaimu!"')});
  return best}
 /* ============ cuaca + siang/malam ============ */
 let timeOfDay=16.9,weather='clear',weatherTimer=95,wetness=0,lightningT=0;
 window.__weather='clear';window.__nightF=0;
-const WEATHER_LABEL={clear:'Cerah ☀',cloudy:'Berawan ⛅',rain:'Hujan 🌧',storm:'Badai ⛈',fog:'Kabut 🌫'};
+const WEATHER_LABEL={clear:'Cerah ',cloudy:'Berawan ',rain:'Hujan ',storm:'Badai ',fog:'Kabut '};
 function setWeather(w){weather=w;window.__weather=w;weatherTimer=85+Math.random()*70;
  showToast('Cuaca: '+WEATHER_LABEL[w],2200)}
 const SKY_KEYS=[{h:0,sky:0x0d1830,fog:0x16233e,sun:0,hemi:.32,night:1},
@@ -1113,7 +1185,7 @@ function puffDust(x,y,z,n=2){for(let i=0;i<n;i++){const k=dustIdx++%DUST_N;
 /* ============ suara prosedural ============ */
 let AC=null,master=null,muted=false,audioNodes={};
 function initAudio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}
- master=AC.createGain();master.gain.value=.8;master.connect(AC.destination);
+ master=AC.createGain();master.gain.value=settings.muted?0:settings.volume/100*.8;master.connect(AC.destination);
  const noiseBuf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=noiseBuf.getChannelData(0);
  for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
  const loop=(type,freq,gain)=>{const src=AC.createBufferSource();src.buffer=noiseBuf;src.loop=true;
@@ -1147,10 +1219,10 @@ addEventListener('keydown',e=>{keys[e.code]=true;
  if(e.code==='Escape'){if(mapOpen){mapOpen=false;mapWrap.style.display='none'}
    else{paused=!paused;document.getElementById('menu').style.display=paused?'flex':'none'}}
  if(e.code==='KeyH')showToast('WASD jalan/terbang · Shift lari/boost · Space lompat/glider/naik · C turun · F naga · E interaksi · M peta · G raungan · T cuaca · Y waktu · N mute',5200);
- if(e.code==='KeyN'){muted=!muted;if(master)master.gain.value=muted?0:.8;showToast(muted?'🔇 Suara mati':'🔊 Suara hidup',1600)}
+ if(e.code==='KeyN'){muted=!muted;settings.muted=muted;persistSettings();showToast(muted?'Suara mati':'Suara hidup',1600)}
  if(e.code==='KeyT'){const order=['clear','cloudy','rain','storm','fog'];
    setWeather(order[(order.indexOf(weather)+1)%order.length])}
- if(e.code==='KeyY'){timeOfDay=(timeOfDay+3)%24;showToast('🕐 '+fmtClock(),1600)}
+ if(e.code==='KeyY'){timeOfDay=(timeOfDay+3)%24;showToast(''+fmtClock(),1600)}
  if(e.code==='KeyG'&&player.mode==='mount')roar();
  if(e.code==='KeyF')toggleMount();
  if(e.code==='KeyE'){const it=nearestInteract();if(it)it.fn()}
@@ -1160,7 +1232,7 @@ let dragging=false,lastMX=0,lastMY=0;
 renderer.domElement.addEventListener('mousedown',e=>{dragging=true;lastMX=e.clientX;lastMY=e.clientY});
 addEventListener('mouseup',()=>dragging=false);
 addEventListener('mousemove',e=>{if(!dragging||!started)return;
- camYaw-=(e.clientX-lastMX)*.0052;camPitch=clamp(camPitch+(e.clientY-lastMY)*.0042,-.5,1.25);
+ window.__camMoved=true;const ks=settings.sens/100;camYaw-=(e.clientX-lastMX)*.0052*ks;camPitch=clamp(camPitch+(e.clientY-lastMY)*.0042*ks,-.5,1.25);
  lastMX=e.clientX;lastMY=e.clientY});
 addEventListener('wheel',e=>{camDist=clamp(camDist+e.deltaY*.14,42,420)},{passive:true});
 function fmtClock(){const h=Math.floor(timeOfDay),m=Math.floor((timeOfDay-h)*60);
@@ -1171,7 +1243,7 @@ function toggleMount(){if(player.mode==='mount'){player.mode='walk';player.vy=0;
    showToast('Turun dari naga',1800)}
  else{const d=Math.hypot(player.pos.x-dragonState.pos.x,player.pos.z-dragonState.pos.z);
    if(d<190){player.mode='mount';player.heading=dragonState.yaw;roar();
-     showToast('🐉 Naik naga angin! W terbang · Space naik · C turun · Shift boost',3800)}
+     showToast('Naik naga angin! W terbang · Space naik · C turun · Shift boost',3800)}
    else showToast('Naga terlalu jauh — dekati dulu (penanda di minimap)',2600)}}
 function fastTravel(I){const g=groundAt(I.x,I.z);
  player.pos.set(I.x+120,(g?g.y:I.y)+2,I.z+180);player.vy=0;player.mode='walk';
@@ -1192,7 +1264,7 @@ function drawMapBase(ctx,W,range,cx,cz){ctx.fillStyle='#274a6e';ctx.fillRect(0,0
    ctx.beginPath();ctx.arc(x,y,Math.max(3,r),0,7);ctx.fill();
    ctx.strokeStyle='rgba(255,227,163,.75)';ctx.lineWidth=1.4;ctx.stroke();
    if(r>9){ctx.font=Math.min(30,r*.62)+'px Georgia';ctx.textAlign='center';
-     ctx.fillText({village:'⌂',market:'⚖',fishing:'⚓',lighthouse:'✦',volcano:'▲',snow:'❄',lake:'≈',ruins:'♜',mushroom:'🍄',crystaldesert:'◆',karst:'◆',rainforest:'♣',savana:'☀'}[I.biome]||'✦',x,y+r*.22)}}
+     ctx.fillText({village:'⌂',market:'',fishing:'',lighthouse:'✦',volcano:'▲',snow:'',lake:'≈',ruins:'',mushroom:'',crystaldesert:'◆',karst:'◆',rainforest:'',savana:''}[I.biome]||'✦',x,y+r*.22)}}
  /* garis rute langit */
  ctx.strokeStyle='rgba(255,217,138,.4)';ctx.lineWidth=1.6;ctx.setLineDash([5,7]);
  for(const [ai,bi] of SKY_ROUTES){const A=ISLANDS[ai],B=ISLANDS[bi];if(!A||!B)continue;
@@ -1212,8 +1284,8 @@ function drawBigMap(){const cv=document.getElementById('bigmap'),ctx=cv.getConte
  ctx.fillStyle='#ffe3a3';ctx.font='bold 24px Georgia';
  ctx.fillText('PETA AERALIS — klik pulau untuk fast travel · M tutup',W/2,38);
  ctx.font='15px Georgia';ctx.textAlign='left';ctx.fillStyle='rgba(255,243,214,.92)';
- ctx.fillText('⌂ desa  ⚖ pasar  ⚓ pelabuhan  ✦ mercusuar  ◆ kristal/tujuan',24,W-24);
- ctx.textAlign='right';ctx.fillText('skala: radius dunia 94.000 unit · 27 pulau',W-24,W-24);
+ ctx.fillText('⌂ desa   pasar   pelabuhan  ✦ mercusuar  ◆ kristal/tujuan',24,W-24);
+ ctx.textAlign='right';ctx.fillText('skala: diameter dunia 265,9 km · 27 pulau bernama',W-24,W-24);
  ctx.textAlign='center';ctx.font='bold 22px Georgia';ctx.fillStyle='#ffe3a3';
  ctx.fillText('U ↑',W-52,54);
  ctx.strokeStyle='rgba(255,227,163,.8)';ctx.beginPath();ctx.arc(W-52,80,24,0,7);ctx.stroke();
@@ -1230,7 +1302,7 @@ function drawMinimap(){const cv=document.getElementById('mini'),ctx=cv.getContex
  const obj=objective();ctx.fillStyle='#ffd23a';ctx.font='17px Georgia';ctx.textAlign='center';
  const ox=clamp(S(obj.x-player.pos.x),12,W-12),oy=clamp(S(obj.z-player.pos.z),12,W-12);
  ctx.fillText('◆',ox,oy+6);
- ctx.fillStyle='#7fe8d8';ctx.fillText('🐉',clamp(S(dragonState.pos.x-player.pos.x),12,W-12),
+ ctx.fillStyle='#7fe8d8';ctx.fillText('',clamp(S(dragonState.pos.x-player.pos.x),12,W-12),
    clamp(S(dragonState.pos.z-player.pos.z),12,W-12)+6);
  ctx.translate(W/2,W/2);ctx.rotate(Math.atan2(Math.sin(player.heading),-Math.cos(player.heading))+Math.PI);
  ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(0,-10);ctx.lineTo(6.5,8);ctx.lineTo(-6.5,8);ctx.closePath();ctx.fill();
@@ -1263,7 +1335,13 @@ function audit(){let totalChunks=0;const R=Math.ceil(WORLD_R/CHUNK);
       if(f)bd=Math.min(bd,Math.max(0,Math.hypot(x-f.x,z-f.z)-f.r))}
     mx=Math.max(mx,bd);sum+=bd;n++}return{samplePoints:n,maxDistToIslandEdge:Math.round(mx),meanDistToIslandEdge:Math.round(sum/n)}})(),crystalsTaken:crystals.filter(c=>c.taken).length,score,
   player:{x:Math.round(player.pos.x),y:Math.round(player.pos.y),z:Math.round(player.pos.z),mode:player.mode},
-  weather,timeOfDay:+timeOfDay.toFixed(2),fps:Math.round(fpsEMA)}}
+  weather,timeOfDay:+timeOfDay.toFixed(2),fps:Math.round(fpsEMA),saveSchema:1,ended,tutorialStep,settings:{...settings},unitMeters:1,diameterKm:+(WORLD_R*2/1000).toFixed(1),
+  areaKm2:Math.round(area/1e6),speeds:{...SPEED},
+  travelMin:{hubToMercusuar:+(Math.hypot(62200,39600)/SPEED.dragonCruise/60).toFixed(2),
+   hubToAirTerjunRaksasa:+(Math.hypot(17000,101800)/SPEED.dragonCruise/60).toFixed(2),
+   hubToLavender:+(Math.hypot(107500,50900)/SPEED.dragonCruise/60).toFixed(2),
+   diameterBoost:+(WORLD_R*2/SPEED.dragonBoost/60).toFixed(2),
+   diameterCruise:+(WORLD_R*2/SPEED.dragonCruise/60).toFixed(2)}}}
 /* ============ loop utama ============ */
 let lastT=performance.now(),lastTraw=performance.now(),elapsed=0,fpsEMA=60,hudTimer=0,heroTimer=0,frameCount=0;
 const camTarget=new THREE.Vector3(),camPos=new THREE.Vector3(-900,300,1500);
@@ -1333,9 +1411,9 @@ function update(dt){elapsed+=dt;grassUniform.value=elapsed;
   if(player.mode==='mount'){
    if(keys.KeyA)player.heading+=dt*1.15;if(keys.KeyD)player.heading-=dt*1.15;
    const boost=keys.ShiftLeft||keys.ShiftRight;
-   const target=keys.KeyW?(boost?1250:720):keys.KeyS?90:300;
+   const target=keys.KeyW?(boost?SPEED.dragonBoost:SPEED.dragonCruise):keys.KeyS?90:SPEED.dragonIdle;
    player.speed=lerp(player.speed,target,dt*1.1);
-   const vy=(keys.Space?330:0)-(keys.KeyC?330:0);
+   const vy=(keys.Space?SPEED.climb:0)-(keys.KeyC?SPEED.climb:0);
    p.x+=Math.sin(player.heading)*player.speed*dt;
    p.z+=Math.cos(player.heading)*player.speed*dt;p.y+=vy*dt;
    p.y=clamp(p.y,-760,5200);
@@ -1352,7 +1430,7 @@ function update(dt){elapsed+=dt;grassUniform.value=elapsed;
    const ml=Math.hypot(mx,mz);
    const g=groundAt(p.x,p.z);
    player.gliding=false;
-   if(ml>0){mx/=ml;mz/=ml;const sp=run?118:62;
+   if(ml>0){mx/=ml;mz/=ml;const sp=run?SPEED.run:SPEED.walk;
      const airBoost=player.grounded?1:1.65;
      p.x+=mx*sp*airBoost*dt;p.z+=mz*sp*airBoost*dt;
      player.heading=Math.atan2(mx,mz);player.speed=sp;
@@ -1361,14 +1439,14 @@ function update(dt){elapsed+=dt;grassUniform.value=elapsed;
    if(player.grounded&&keys.Space){player.vy=215;player.grounded=false}
    if(!player.grounded){player.vy-=560*dt;
      if(keys.Space&&player.vy<0){player.gliding=true;player.vy=Math.max(player.vy,-58);
-       p.x+=Math.sin(player.heading)*235*dt;p.z+=Math.cos(player.heading)*235*dt;
+       p.x+=Math.sin(player.heading)*SPEED.glider*dt;p.z+=Math.cos(player.heading)*SPEED.glider*dt;
        if(Math.random()<.4)puffDust(p.x,p.y+4,p.z,1)}}
    p.y+=player.vy*dt;
    const g2=groundAt(p.x,p.z);
    if(g2&&p.y<=g2.y+.5&&player.vy<=0){p.y=g2.y;player.vy=0;player.grounded=true}
    else if(g2&&player.grounded&&Math.abs(p.y-g2.y)<26)p.y=g2.y;
    else player.grounded=false;
-   if(p.y<-820){showToast('☁️ Laut awan menangkapmu — kembali ke Desa Langit',3400);
+   if(p.y<-820){showToast('Laut awan menangkapmu — kembali ke Desa Langit',3400);
      fastTravel(ISLANDS[0])}
   }
   const rr=Math.hypot(p.x,p.z);
@@ -1385,7 +1463,7 @@ function update(dt){elapsed+=dt;grassUniform.value=elapsed;
    playerMesh.userData.armL.sh.rotation.z=1.25;playerMesh.userData.armR.sh.rotation.z=-1.25}
  else{playerMesh.rotation.x=0;playerMesh.userData.armL.sh.rotation.z=0;playerMesh.userData.armR.sh.rotation.z=0;
    if(!player.grounded)poseHuman(playerMesh,'idle',elapsed);
-   else if(player.speed>0)poseHuman(playerMesh,'walk',elapsed,player.speed/62);
+   else if(player.speed>0)poseHuman(playerMesh,'walk',elapsed,player.speed/SPEED.walk);
    else poseHuman(playerMesh,'idle',elapsed)}
  dragon.position.copy(dragonState.pos);dragon.rotation.y=dragonState.yaw;
  const flying=player.mode==='mount';
@@ -1406,15 +1484,15 @@ function update(dt){elapsed+=dt;grassUniform.value=elapsed;
  for(const c of crystals){if(c.taken)continue;c.m.rotation.y+=dt*1.7;
    c.m.position.y=c.y+Math.sin(elapsed*1.8+c.ph)*7;
    if(Math.hypot(p.x-c.x,p.y-c.m.position.y,p.z-c.z)<95){c.taken=true;c.m.visible=false;
-     score+=40;showToast('💎 Kristal terkumpul '+crystals.filter(k=>k.taken).length+'/63 · +40',2400);chime(1175);if(Math.hypot(c.x+11000,c.z+8000)<5200)advanceQuest()}}
+     score+=40;showToast('Kristal terkumpul '+crystals.filter(k=>k.taken).length+'/63 · +40',2400);chime(1175);if(Math.hypot(c.x+15600,c.z+11300)<5200)advanceQuest()}}
  rings.forEach((r,i)=>{r.m.material.emissiveIntensity=i===ringIdx?1.5:.32;
    r.m.scale.setScalar(i===ringIdx?1+Math.sin(elapsed*3)*.045:1)});
  if(ringIdx<rings.length){const r=rings[ringIdx];
    if(Math.hypot(p.x-r.x,p.y-r.y,p.z-r.z)<180){if(ringIdx===0)ringTimer=elapsed;
      ringIdx++;score+=60;chime(784+ringIdx*60);
      if(ringIdx>=rings.length){const t=(elapsed-ringTimer).toFixed(1);score+=250;
-       showToast('🏁 Balap cincin selesai '+t+' dtk! +250',4200);ringIdx=0;if(QUESTS[questIdx]&&QUESTS[questIdx].id==='festival')advanceQuest()}
-     else showToast('⭕ Cincin '+ringIdx+'/8 · +60',2000)}}
+       showToast('Balap cincin selesai '+t+' dtk! +250',4200);ringIdx=0;if(QUESTS[questIdx]&&QUESTS[questIdx].id==='festival')advanceQuest()}
+     else showToast('Cincin '+ringIdx+'/8 · +60',2000)}}
  /* kapal udara + paus ambient global */
  ambient.forEach((a,i)=>{const t=elapsed*a.sp+a.ph;
    a.m.position.set(Math.cos(t)*a.r,a.h+Math.sin(elapsed*.5+i)*60,Math.sin(t)*a.r);
@@ -1450,17 +1528,19 @@ function update(dt){elapsed+=dt;grassUniform.value=elapsed;
  if(hudTimer<=0){hudTimer=.24;const ni=nearestIsland();
    document.getElementById('obj').textContent=obj.t;
    document.getElementById('meta').textContent=
-     `⭐ ${score} · 🕐 ${fmtClock()} · ${WEATHER_LABEL[weather]} · 📍 ${ni.dist<ni.island.r?ni.island.name:'Di atas laut awan'} · chunk ${chunks.size}/25 · ${Math.round(fpsEMA)} fps`;
+     `Skor ${score} · ${fmtClock()} · ${WEATHER_LABEL[weather]} · ${ni.dist<ni.island.r?ni.island.name:'Di atas laut awan'} · chunk ${chunks.size}/25 · ${Math.round(fpsEMA)} fps`+(savedAt?' · Tersimpan '+savedAt:'');
+   if(tutorialStep>=0&&TUTORIAL[tutorialStep]&&TUTORIAL[tutorialStep].done()){tutorialStep++;showTutorial()}
+   if(started&&elapsed-(window.__lastSave||0)>10){window.__lastSave=elapsed;saveGame(true)}
    const dirs=['Utara','Timur Laut','Timur','Tenggara','Selatan','Barat Daya','Barat','Barat Laut'];
    const hd=((Math.atan2(Math.sin(player.heading),Math.cos(player.heading))+Math.PI*2)%(Math.PI*2));
-   document.getElementById('compass').textContent='🧭 '+dirs[Math.round(hd/(Math.PI/4))%8]+' · '+WEATHER_LABEL[weather];
+   document.getElementById('compass').textContent=dirs[Math.round(hd/(Math.PI/4))%8]+' · '+WEATHER_LABEL[weather];
    const it=started?nearestInteract():null;
    const pr=document.getElementById('prompt');
    if(it&&it.d<300){pr.textContent=it.label;pr.style.display='block'}else pr.style.display='none';
    const sp=document.getElementById('speed');
    if(player.mode==='mount'){sp.style.display='block';
-     sp.textContent='🐉 '+Math.round(player.speed*.85)+' km/j · ketinggian '+Math.round(p.y)+' m'}
-   else if(player.gliding){sp.style.display='block';sp.textContent='🪂 Glider · ketinggian '+Math.round(p.y)+' m'}
+     sp.textContent='Naga '+Math.round(player.speed*3.6)+' km/j · ketinggian '+Math.round(p.y)+' m'}
+   else if(player.gliding){sp.style.display='block';sp.textContent='Glider '+Math.round(SPEED.glider*3.6)+' km/j · ketinggian '+Math.round(p.y)+' m'}
    else sp.style.display='none';
    drawMinimap();if(mapOpen)drawBigMap()}
 }
@@ -1489,12 +1569,17 @@ const parallaxLayers=[];
   const under=mesh(GEO.cone,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op*.85,fog:false}),x,-300-w*.34,z,w*.82,w*.72,w*.82);
   under.rotation.x=Math.PI;under.castShadow=false;grp.add(under)}
  scene.add(grp);parallaxLayers.push({grp,f:.12+li*.1})})}
+window.__lanterns=(()=>{const g=new THREE.Group();const cols=[0xffb84e,0xff7a5c,0xffd98a,0x7ad8c8];
+ for(let i=0;i<28;i++){const a=i/28*6.28;const m=new THREE.Mesh(new THREE.SphereGeometry(9,10,8),
+  new THREE.MeshStandardMaterial({color:cols[i%4],emissive:cols[i%4],emissiveIntensity:1.6}));
+  m.position.set(Math.cos(a)*620,150+Math.sin(i*2.3)*36,Math.sin(a)*620);g.add(m)}
+ g.visible=false;scene.add(g);return g})();
 const ambient=[];
-{const ship1=makeAirship(1.5,'#c84a3a');scene.add(ship1);ambient.push({m:ship1,r:19000,h:1500,sp:.008,ph:0});
- const ship2=makeAirship(1.2,'#2e7a8a');scene.add(ship2);ambient.push({m:ship2,r:31000,h:2100,sp:-.006,ph:2.4});
- const whale1=makeWhale();scene.add(whale1);ambient.push({m:whale1,r:26000,h:900,sp:.005,ph:4});
+{const ship1=makeAirship(1.5,'#c84a3a');scene.add(ship1);ambient.push({m:ship1,r:27000,h:1500,sp:.008,ph:0});
+ const ship2=makeAirship(1.2,'#2e7a8a');scene.add(ship2);ambient.push({m:ship2,r:44000,h:2100,sp:-.006,ph:2.4});
+ const whale1=makeWhale();scene.add(whale1);ambient.push({m:whale1,r:37000,h:900,sp:.005,ph:4});
  const whale2=makeWhale();whale2.scale.setScalar(.72);scene.add(whale2);
- ambient.push({m:whale2,r:42000,h:2600,sp:-.0038,ph:1.2})}
+ ambient.push({m:whale2,r:59000,h:2600,sp:-.0038,ph:1.2})}
 function loop(now){requestAnimationFrame(loop);const dt=clamp((now-lastT)/1000,.001,.05);lastT=now;
  fpsEMA=lerp(fpsEMA,1/Math.max((now-lastTraw)/1000,.0001),.08);lastTraw=now;frameCount++;
  update(dt);
@@ -1503,25 +1588,44 @@ function loop(now){requestAnimationFrame(loop);const dt=clamp((now-lastT)/1000,.
  if(window.__shotPending&&!(window.__chunkQueue||[]).length&&frameCount>window.__shotFrame+14)
    window.__shotReady=true}
 window.__timing.beforeHero=performance.now();updateChunks(player.pos.x,player.pos.z,true);updateHeroes(player.pos.x,player.pos.z);window.__timing.afterHero=performance.now();
-document.getElementById('start').onclick=()=>{started=true;paused=false;initAudio();
+document.getElementById('loading').style.display='none';
+{const hasSave=(()=>{try{return!!localStorage.getItem(SAVE_KEY)}catch(e){return false}})();
+ if(hasSave){document.getElementById('start').textContent='Lanjut Terbang ✦';
+  document.getElementById('savestate').textContent='Progres tersimpan ditemukan'}
+ const sv=document.getElementById('setvol'),ss=document.getElementById('setsens'),sh=document.getElementById('setshadow');
+ sv.value=settings.volume;ss.value=settings.sens;sh.checked=settings.shadow;muted=settings.muted;
+ sv.oninput=()=>{settings.volume=+sv.value;persistSettings()};
+ ss.oninput=()=>{settings.sens=+ss.value;persistSettings()};
+ sh.onchange=()=>{settings.shadow=sh.checked;persistSettings();showToast('Bayangan '+(sh.checked?'hidup':'mati'),1600)};
+ document.getElementById('tutskip').onclick=endTutorial;
+ document.getElementById('endingbtn').onclick=()=>{document.getElementById('ending').style.display='none'};
+ let wipeArm=false;document.getElementById('wipebtn').onclick=e=>{
+   if(!wipeArm){wipeArm=true;e.target.textContent='Yakin? Klik lagi untuk hapus';return}
+   try{localStorage.removeItem(SAVE_KEY);localStorage.removeItem(SAVE_BAK)}catch(err){}
+   e.target.textContent='Progres dihapus';document.getElementById('start').textContent='Mulai Terbang ✦';
+   document.getElementById('savestate').textContent=''};
+ document.getElementById('tutbtn').onclick=()=>{document.getElementById('start').click();startTutorial()}}
+document.getElementById('start').onclick=()=>{const first=!started;started=true;paused=false;initAudio();
  if(AC&&AC.state==='suspended')AC.resume();
  document.getElementById('menu').style.display='none';
- showToast('✦ Selamat datang di Aeralis — naga di sampingmu, tekan F untuk terbang!',4600)};
+ if(first&&loadGame())showToast('✦ Selamat datang kembali — progres dimuat, skor '+score,4200);
+ else if(first)showToast('✦ Selamat datang di Aeralis — naga di sampingmu, tekan F untuk terbang!',4600);
+ if(first&&!settings.tutorialDone&&tutorialStep<0)startTutorial()};
 /* ============ mode screenshot / API QA ============ */
 const SHOTS={
  aerial:{p:[-2600,2150,-2100],yaw:-2.35,pitch:.34,dist:1350,time:9.4,weather:'clear',mount:true},
  village:{p:[700,null,520],yaw:-2.28,pitch:.13,dist:122,time:16.9,weather:'clear'},
  waterfall:{p:[5350,720,4550],yaw:0.86,pitch:.18,dist:620,time:10,weather:'clear',mount:true},
- crystal:{p:[11800,330,5600],yaw:-2.5,pitch:.3,dist:430,time:16.8,weather:'clear'},
- snow:{p:[-18800,1180,9800],yaw:-2.7,pitch:.32,dist:470,time:10.5,weather:'cloudy'},
- volcanic:{p:[4200,1550,-14200],yaw:-0.9,pitch:.22,dist:920,time:17.4,weather:'clear',mount:true},
+ crystal:{p:[16700,330,7900],yaw:-2.5,pitch:.3,dist:430,time:16.8,weather:'clear'},
+ snow:{p:[-26600,1180,13900],yaw:-2.7,pitch:.32,dist:470,time:10.5,weather:'cloudy'},
+ volcanic:{p:[5900,1550,-20100],yaw:-0.9,pitch:.22,dist:920,time:17.4,weather:'clear',mount:true},
  night:{p:[700,null,520],yaw:-2.35,pitch:.14,dist:138,time:21.4,weather:'clear'},
- rain:{p:[-22900,-260,-33200],yaw:-0.85,pitch:.28,dist:300,time:14,weather:'rain'},
+ rain:{p:[-32400,-260,-47000],yaw:-0.85,pitch:.28,dist:300,time:14,weather:'rain'},
  mount:{p:[700,null,520],yaw:-1.15,pitch:.13,dist:128,time:9,weather:'clear',mount:true,closeDragon:true},
  glider:{p:[2400,1050,1900],yaw:0.9,pitch:.14,dist:125,time:10,weather:'clear',glide:true},
  map:{p:[700,null,520],yaw:-2.28,pitch:.19,dist:175,time:9.5,weather:'clear',map:true},
  npc:{p:[668,null,505],yaw:3.14,pitch:.05,dist:30,time:16.9,weather:'clear'},
- outer:{p:[54500,1500,13500],yaw:-2.5,pitch:.3,dist:1100,time:17.2,weather:'clear',mount:true},
+ outer:{p:[77100,1500,19100],yaw:-2.5,pitch:.3,dist:1100,time:17.2,weather:'clear',mount:true},
  preview:{p:[950,null,760],yaw:-2.5,pitch:.22,dist:330,time:17.1,weather:'clear',mount:true}};
 function applyShot(shotName){const s=SHOTS[shotName];if(!s)return;started=true;paused=false;player.mode='walk';player.gliding=false;mapOpen=!!s.map;mapWrap.style.display=s.map?'flex':'none';
  document.getElementById('menu').style.display='none';
@@ -1550,7 +1654,7 @@ window.__AERALIS__={audit,player,keys,ISLANDS,groundAt,fastTravel,setWeather,ren
  teleport:(x,z,y)=>{player.pos.set(x,y??(groundAt(x,z)?.y??600),z);
    dragonState.pos.set(x+160,player.pos.y+11,z+80);
    updateChunks(x,z,true);updateHeroes(x,z)},
- start:()=>document.getElementById('start').click(),applyShot,
+ start:()=>document.getElementById('start').click(),applyShot,saveGame,loadGame,startTutorial,endTutorial,showEnding,advanceQuest,settings:()=>settings,
  step:(n=1,dt=.05)=>{for(let i=0;i<n;i++){elapsed+=dt;update(dt);
    if(window.__softwareGL&&i===0)renderer.shadowMap.needsUpdate=true;
    renderer.render(scene,camera);frameCount++}return frameCount}};

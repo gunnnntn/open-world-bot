@@ -34,3 +34,6 @@ Skor **17/24**. Kuat: identitas pulau terbang terbaca, landmark biome beda, naga
 - Playtest penuh 0 error: jalan, glider, naga, fast travel, malam+hujan, peta. Screenshot: aerial/village/waterfall/night/map/npc/outer/preview-2p5d.
 - Anti-AI-slop: satu bahasa ornamen emas-biru langit, ikon biome di peta, hierarki HUD objektif>meta>kompas, legenda tidak tumpang tindih (diperbaiki setelah QA visual), rumah diklaster di pusat desa (densitas luar diturunkan), gerak hidup semua makhluk.
 - Gun-unslop naik jujur ke **18/24**: vista+gerbang+trio NPC+parallax membantu; pohon/rumah masih modular sederhana, pulau datar dari samping, FPS desktop asli belum terukur (headless SwiftShader).
+
+## Audit 16 aturan + skala 200x (24 Des 2026)
+Lihat `AUDIT-16-ATURAN.md`: skor 31/60 -> 49/60. Dunia 200x Sable (radius 132.936 m, diameter 265,9 km, 1 unit=1 meter), densitas rata-rata 2.751 m ke tepi pulau (tidak runtuh), 355 penanda rute, save/tutorial/tamat/NPC bernama ditambah, 0 emoji ikon, 0 error.

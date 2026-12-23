@@ -1,19 +1,35 @@
 {
   "shots": [
     {
-      "name": "map",
-      "ms": 19646,
+      "name": "village",
+      "ms": 19684,
       "errors": [],
-      "drawCalls": 552,
-      "triangles": 218394,
+      "drawCalls": 543,
+      "triangles": 245656,
       "loadedChunks": 25
     },
     {
-      "name": "npc",
-      "ms": 29874,
+      "name": "map",
+      "ms": 20515,
       "errors": [],
-      "drawCalls": 386,
-      "triangles": 203144,
+      "drawCalls": 549,
+      "triangles": 245952,
+      "loadedChunks": 25
+    },
+    {
+      "name": "outer",
+      "ms": 18916,
+      "errors": [],
+      "drawCalls": 1140,
+      "triangles": 183286,
+      "loadedChunks": 25
+    },
+    {
+      "name": "aerial",
+      "ms": 23298,
+      "errors": [],
+      "drawCalls": 1346,
+      "triangles": 428534,
       "loadedChunks": 25
     }
   ],

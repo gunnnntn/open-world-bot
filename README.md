@@ -10,4 +10,4 @@ Desktop-first keyboard+mouse, tanpa kontrol sentuh.
 
 Main: buka `game/index.html` lewat server lokal, klik "Mulai Terbang".
 WASD jalan, Shift lari, Space lompat/glider, F naga, E interaksi, M peta/fast travel, H bantuan, N mute.
-Dunia radius 66.468 unit = 100× luas Sable Dawn (9.400), chunk 2.048 streaming 5×5.
+Dunia diameter 265,9 km (radius 132.936 m, 1 unit = 1 meter) = 200× luas Sable Dawn, chunk 2.048 m streaming 5×5. Kecepatan + waktu tempuh per bagian peta terkunci di BLUEPRINT.md.

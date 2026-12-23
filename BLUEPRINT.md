@@ -1,47 +1,71 @@
-# BLUEPRINT — Aeralis: Kepulauan Langit (satu potong demi satu potong)
-Blueprint = game, audit ±3% via `window.__AERALIS__.audit()`.
+# BLUEPRINT — Aeralis: Kepulauan Langit (terkunci, audit ±3%)
+Angka blueprint = angka kode (`window.__AERALIS__.audit()`). Perubahan desain: blueprint dulu, baru kode (Aturan B2).
+Desktop-first keyboard+mouse, tanpa sentuh. Dimensi: 3D sejati, kamera miring 2.5D-diorama (pitch awal 0,34 rad, jarak 118, zoom 42–420).
 
-## 0. Ukuran
-Sable Dawn radius 9.400 → luas 277.591.127 unit². 100× = 13.879.556.344 unit² → **radius playable 66.468**, diameter 132.936, linear 7,07×. Chunk 2.048, ter-load **5×5=25**, total chunk pusat-di-cakram dihitung audit.
+## 1. Konsep
+Janji: open world pulau terbang yang bisa dijelajahi bebas naik naga angin, desa hidup, quest masuk akal.
+Pembeda: 27 pulau bernama berbiome beda ornamen, rute langit berpenanda, cuaca+siang-malam, NPC berkegiatan.
+Batas scope: satu file HTML + three.js lokal, offline, tanpa gacha/pay-to-win (Bagian H: tidak ada — tidak ada mata uang beli, semua hadiah dari bermain), tanpa combat.
 
-## 1. Pulau / biome
-| Pulau | Pusat | Radius | Y dasar | Biome/isi |
-|---|---|---|---|---|
-| Desa Langit Aeralis (hub, spawn) | 0,0 | 5.200 | 0 | desa, pasar, lonceng, penginapan interior, dermaga kapal udara, air terjun |
-| Hutan Jamur Bercahaya | -11.000,-8.000 | 4.200 | 350 | jamur raksasa glow, kunang-kunang |
-| Gurun Kristal | 13.000,7.000 | 4.600 | -250 | pasir, kristal ungu raksasa, kaktus kristal |
-| Puncak Beku | -18.000,11.000 | 4.800 | 700 | salju, pinus bersalju, danau beku |
-| Bara Vulkanik | 9.000,-19.000 | 5.000 | 150 | kerucut vulkan, lava, asap, batu bara |
-| Reruntuhan Kuno | -28.000,-16.000 | 4.600 | 500 | pilar, gerbang, obelisk runtuh |
-| Danau Langit | 24.000,-11.000 | 4.400 | 250 | danau di puncak, dermaga, air terjun |
-| Hutan Hujan Air Terjun | -9.000,26.000 | 5.400 | 100 | pohon raksasa, 3 air terjun, sungai |
-| Savana Angin | 32.000,16.000 | 5.000 | -100 | akasia payung, rumput kering |
-| Mercusuar Langit | 44.000,-28.000 | 3.000 | 450 | mercusuar belang, berkas berputar malam |
-| Pasar Terapung Udara | -36.000,3.000 | 4.200 | 200 | kios, kapal udara tambat, balon |
-| Karst Kristal Biru | 20.000,32.000 | 4.800 | 600 | menara karst, kristal biru |
-| Kampung Nelayan Awan | -22.000,-34.000 | 4.000 | -350 | rumah warna, jemuran, jaring awan |
-Pulau kecil pengisi deterministik (grid 14.000) + batu melayang + laut awan di y=-950. Landmark segitiga: vulkan, mercusuar, air terjun, kristal raksasa, menara lonceng.
+## 2. Dunia / map terukur — skala terkunci (Gun 24 Des: maks 200× Sable)
+**1 unit = 1 meter** di peta. Radius playable **132.936 m (132,9 km)**, lebar dunia/diameter **265.872 m (265,9 km)**, luas π·132.936² = **55.518.162.844 m² (55.518 km²) = 200,0×** Sable Dawn (radius 9.400 m, luas 277.591.127 m²). Chunk **2.048 m**, ter-load **5×5=25**, total chunk pusat-di-cakram **13.229**.
+Catatan jujur skala: karakter/bangunan gaya diorama diperbesar agar terbaca dari kamera miring; angka meter/km di atas adalah ukuran peta, kecepatan di bawah kecepatan gameplay. Speedometer menampilkan km/jam asli (m/detik × 3,6).
 
-## 2. Terrain pulau
-Height analitik per pulau (kubah + noise fbm; vulkan kerucut+kawah; danau cekungan; desa diratakan di pusat) + tepi meruncing turun. Sisi bawah: kerucut batu terbalik terdisplace + akar melengkung + kristal menggantung (hero saat dekat). Warna vertex per biome + pita pasir/buih tepi danau.
+### Kecepatan terkunci (`SPEED` di kode)
+| Gerak | m/detik | km/jam | Catatan |
+|---|---|---|---|
+| Jalan | 62 | 223 | WASD |
+| Lari | 118 | 425 | Shift |
+| Glider | 235 | 846 | tahan Space saat jatuh, turun maks 58 m/detik |
+| Naga melayang/idle | 300 | 1.080 | tanpa W |
+| Naga cruise | 720 | 2.592 | W |
+| Naga boost | 1.250 | 4.500 | W+Shift |
+| Naga naik/turun | 330 | 1.188 | Space/C |
+| Fast travel | seketika | — | klik pulau di peta (M) / tombol 1–9, chunk tujuan dimuat ulang |
 
-## 3. Jalan / jembatan
-Jalan desa segmen lurus **lebar konstan 10,0**, marka tepi; jembatan gantung antar-pulau dekat **lebar 8,0** papan+tali melengkung sag. Audit mengukur geometri. Penempatan ditolak di jalan / di luar tanah pulau → 0 melayang tak sengaja.
+### Waktu tempuh per bagian peta (menit, garis lurus)
+| Rute (jarak) | Jalan | Lari | Glider | Naga cruise | Naga boost |
+|---|---|---|---|---|---|
+| Melintasi Desa Langit (10,4 km) | 2,80 | 1,47 | 0,74 | 0,24 | 0,14 |
+| Pusat: hub → Hutan Jamur (19,3 km) | 5,19 | 2,73 | 1,37 | 0,45 | 0,26 |
+| Dalam: hub → Mercusuar Langit (73,7 km) | 19,81 | 10,41 | 5,23 | 1,71 | 0,98 |
+| Luar: hub → Air Terjun Raksasa (103,2 km) | 27,74 | 14,58 | 7,32 | 2,39 | 1,38 |
+| Tepi: hub → Ladang Lavender (118,9 km) | 31,96 | 16,79 | 8,43 | 2,75 | 1,59 |
+| Ujung ke ujung / diameter (265,9 km) | 71,47 | 37,55 | 18,86 | 6,15 | 3,54 |
+Bagian peta: Pusat 0–30 km dari hub (5 pulau), Dalam 30–70 km (8 pulau), Luar 70–110 km (12 pulau), Tepi 110–132,9 km (2 pulau + pulau pengisi). Jalan kaki antar-pulau memang tidak praktis (laut awan) — naga/glider/fast-travel adalah alat tempuh utama, sesuai janji open world terbang.
 
-## 4. Bangunan / hero
-Rumah modular instanced (badan warna, atap pelana/limas, jendela menyala malam, cerobong berasap hero), kios pasar, pagar, lampu, papan tanda teks fiktif, bangku, peti/tong, jemuran. Hero per pulau <7.500 dibangun, >9.000 dibuang: penginapan interior, menara lonceng, mercusuar, gerbang reruntuhan, dermaga+kapal udara, jamur/kristal raksasa, air terjun+kabut.
+### 27 pulau bernama (pusat m, radius m, jarak dari hub km)
+Desa Langit Aeralis 0,0 r5.200 (0) · Hutan Jamur -15.600,-11.300 r4.200 (19,3) · Gurun Kristal 18.400,9.900 r4.600 (20,9) · Puncak Beku -25.500,15.600 r4.800 (29,9) · Bara Vulkanik 12.700,-26.900 r5.000 (29,7) · Reruntuhan Kuno -39.600,-22.600 r4.600 (45,6) · Danau Langit 33.900,-15.600 r4.400 (37,3) · Hutan Hujan -12.700,36.800 r5.400 (38,9) · Savana Angin 45.300,22.600 r5.000 (50,6) · Mercusuar 62.200,-39.600 r3.000 (73,7) · Pasar Terapung -50.900,4.200 r4.200 (51,1) · Karst Biru 28.300,45.300 r4.800 (53,4) · Kampung Nelayan -31.100,-48.100 r4.000 (57,3) · Kota Pelabuhan Senja 82.000,25.500 r5.400 (85,9) · Taman Bunga -73.500,42.400 r4.600 (84,9) · Perpustakaan Awan 87.700,-48.100 r4.400 (100,0) · Kebun Teh -90.500,-31.100 r5.200 (95,7) · Observatorium 42.400,87.700 r4.200 (97,4) · Desa Kincir -42.400,82.000 r5.000 (92,3) · Tambang Ungu 96.200,59.400 r4.600 (113,1) · Kuil Matahari -99.000,11.300 r4.400 (99,6) · Pelabuhan Paus 17.000,-96.200 r4.800 (97,7) · Hutan Aurora -67.900,-73.500 r5.000 (100,1) · Pasar Malam 73.500,-82.000 r4.600 (110,1) · Air Terjun Raksasa -17.000,101.800 r5.600 (103,2) · Benteng Awan 107.500,-11.300 r4.200 (108,1) · Ladang Lavender -107.500,-50.900 r5.000 (118,9).
+Pulau pengisi deterministik grid 11.000 m (22% kosong) mengisi sela antar-pulau bernama agar densitas POI tidak runtuh di 200×; batu melayang + laut awan y=-950 m (respawn hub, tanpa soft-lock). Radius pulau bernama tidak diubah (densitas lokal tetap), yang diskalakan jarak antar-pulau ×√2 dari versi 100×.
+Jalan desa lebar konstan **10,0 m**, jembatan gantung **8,0 m** — diaudit geometri. Penempatan ditolak di jalan/air/lereng curam/di luar tanah: target pelanggaran 0.
+25 rute langit antar-pulau, penanda melayang tiap ±6.500 m (audit `routeBeacons`).
 
-## 5. Aktivitas
-Delivery antar-pulau berantai, balap cincin langit berurutan, 39 kristal (30 tersebar + 9 jejak spawn) collectible, titik foto landmark, quest desa (bicara NPC). HUD objektif + beacon + skor.
+## 3. Karakter / NPC / kendaraan
+Pemain manusia proporsional; naga angin tunggangan (F naik/turun, Space naik, C turun, Shift boost, G raungan).
+NPC per pulau bernama+berperan (daftar nama/peran/sapa di kode `NPC_ROLES`, mis. Tabib Sari, Pak Bram, Lila kartografer, Nelayan Raka), rutinitas jalan/duduk/kerja, melambai+menyapa saat dekat, payung saat hujan. Variasi hijab/topi/rok/sayap kain/anak.
+Makhluk: burung berkelompok, ubur-ubur melayang, paus langit, kupu-kupu, kunang-kunang, kucing/anjing, ayam awan, kapal udara ambient.
 
-## 6. NPC / makhluk
-Manusia proporsional (torso meruncing, lengan/kaki 2 segmen, rambut/hijab/topi, sayap kain kecil sebagian warga langit), rutinitas jalan/duduk/kerja, sapa+balon kata, payung hujan. Burung langit berkelompok+hinggap, ubur-ubur melayang berdenyut, paus langit ambient jauh, kupu-kupu, kunang-kunang, kucing, ayam awan menyebar.
+## 4. Mekanik + angka balance
+WASD+mouse orbit, Shift lari, Space lompat/tahan jatuh=glider, E interaksi, M peta klik fast travel, 1–9 hub, H bantuan, N mute, T cuaca, Y waktu, Esc menu/pause.
+Konten: **4 quest berantai** (pemberi+alasan→tujuan→hadiah 180/200/220/250), **6 delivery** antar-pulau berputar (+20 ambil/+150 antar), balap **8 cincin** (+60/cincin, +250 selesai), **63 kristal** (+40), **9 titik foto** (+80), sapa 3 warga (+15, +120 selesai), mancing Danau Langit (+25).
+**Tamat:** 4 quest selesai = layar tamat "Festival Angin" + skor akhir, lalu lanjut free-roam (dunia bereaksi: lampion festival menyala di desa, warga menyapa sebagai pahlawan festival). Delivery/kristal/foto tetap bisa dilanjutkan; tidak ada sumber daya kunci yang bisa habis permanen.
 
-## 7. Cuaca / siang-malam / suara
-Siklus kontinu matahari/bulan/bintang/langit/fog/lampu malam/glow desa. Cuaca cerah/berawan/hujan/badai petir/kabut + genangan + payung. WebAudio prosedural: angin, burung, lonceng, air terjun dekat, pasar, kepak naga, hujan, guntur; mute N. T ganti cuaca, Y majukan waktu (QA).
+## 5. UI/HUD + identitas visual tema (C4)
+Identitas Aeralis: palet biru langit+emas lonceng+parchment gelap; tipografi Georgia serif judul + Verdana meta; panel sudut 12px garis emas tipis; ikon = glif ✦ + label teks (0 emoji ikon); ornamen kompas+ukiran angin; gerak toast meluncur 250ms.
+HUD: objektif (prioritas 1) > meta skor/jam/cuaca/pulau > kompas > minimap lingkaran > prompt E > speedometer. Teks terkecil 12px, kontras panel gelap vs teks terang ≥4,5:1.
+Keadaan: loading "Menyiapkan kepulauan…" sampai chunk pertama siap; kosong = objektif selalu ada; error = panel gaya game + tombol muat ulang; 0 popup native; hapus progres konfirmasi 2 langkah gaya game.
 
-## 8. Traversal desktop
-WASD+mouse orbit, Shift lari, Space lompat / tahan saat jatuh = glider, F naik/turun naga angin (terbang WASD, Space naik, C turun, Shift boost, G raung/klakson langit), E interaksi, M peta klik hub fast travel, 1-9 hub, H bantuan, Esc menu. Jatuh ke laut awan → respawn hub. Tanpa sentuh.
+## 6. Tutorial (G, 7 aturan)
+5 langkah sambil main, ≤2 baris/langkah, selesai karena dilakukan: (1) WASD jalan, (2) mouse kamera, (3) F naik naga, (4) Space terbang naik, (5) M peta. Tombol "Lewati" sejak langkah 1, bisa dibuka lagi dari menu, Esc/settings tetap bisa dibuka, target selesai <2 menit.
 
-## 9. UI & performa
-Menu, HUD objektif/skor/jam/cuaca/pulau, kompas, minimap, peta besar nama pulau+marker, speedometer terbang, prompt, toast. Streaming chunk antrian ≤4/frame, dispose, instancing, LOD segmen 40/28/18, rumput ring dekat, fog, 1 shadow mengikuti pemain. FPS headless SwiftShader ≠ GPU asli (caveat jujur).
+## 7. Save + pengaturan (E)
+Save `aeralis.save.v1` berversi (skema 1) + backup 1 generasi `aeralis.save.bak`; tulis backup dulu baru utama; korup = pulihkan backup + pemberitahuan, bukan reset diam-diam. Autosave tiap 10 dtk + sesudah quest/delivery/kristal/foto; indikator "Tersimpan HH:MM" di meta. Isi: skor, quest+progres, delivery, kristal/foto terkumpul, posisi, jam dunia, tutorial, tamat.
+Pengaturan `aeralis.settings.v1` persisten: volume 0–100 (default 80), sensitivitas kamera 50–150% (default 100), bayangan on/off (default on), mute. Bisa diubah dari menu pause di tengah main.
+
+## 8. Suara (J) + performa (D7)
+WebAudio prosedural satu dunia: angin, burung, lonceng desa, air terjun dekat, pasar, kepak+raungan naga, hujan, guntur; chime beda per kepentingan (kristal 1175Hz, quest 1046Hz, delivery 880Hz). Volume/mute persisten, 0 clipping (gain master ≤0,8).
+Performa: streaming chunk antrian ≤3/frame saat main, dispose chunk jauh, instancing, LOD terrain per ring, fog, 1 shadow mengikuti pemain. Anggaran: draw call desa <600 (terukur 543), segitiga ter-load <300k (diukur audit). FPS headless SwiftShader ≠ GPU desktop — dilaporkan jujur, tidak diklaim.
+
+## Wajib / dilarang tema (C1)
+Wajib: dunia terukur+zoning; NPC bernama berkegiatan; quest masuk akal dunia; gerak hidup (angin/naga/air terjun/kunang).
+Dilarang: NPC patung; bangunan di laut awan/puncak tanpa penopang; quest template generik; pulau beda warna doang (tiap biome ornamen+makhluk khas); emoji jadi ikon; popup native.

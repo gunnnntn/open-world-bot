@@ -1,0 +1,14 @@
+import { createRequire } from 'node:module';
+const require=createRequire('/home/hatch/workspace/makefun/.shot-tools/package.json');
+const {chromium}=require('playwright-core');
+const b=await chromium.launch({executablePath:'/home/hatch/workspace/makefun/.shot-tools/browsers/chromium_headless_shell-1187/chrome-linux/headless_shell',args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const p=await b.newPage({viewport:{width:1152,height:648}});const e=[];p.on('pageerror',x=>e.push(String(x)));
+await p.goto('http://localhost:8963/index.html',{waitUntil:'load',timeout:120000});
+await p.evaluate(()=>{localStorage.clear()});await p.reload({waitUntil:'load'});
+await p.evaluate(()=>window.__AERALIS__.step(6));
+await p.screenshot({path:'/home/hatch/workspace/makefun/open-world-bot/screenshots/menu-16.png',timeout:180000});
+await p.click('#start');await p.evaluate(()=>window.__AERALIS__.step(4));
+await p.screenshot({path:'/home/hatch/workspace/makefun/open-world-bot/screenshots/tutorial-16.png',timeout:180000});
+await p.evaluate(()=>window.__AERALIS__.applyShot('map'));await p.evaluate(()=>window.__AERALIS__.step(7));
+await p.screenshot({path:'/home/hatch/workspace/makefun/open-world-bot/screenshots/map.png',timeout:180000});
+console.log('ERR',JSON.stringify(e));await b.close();
