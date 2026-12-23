@@ -1,0 +1,70 @@
+{
+  "shots": [
+    {
+      "name": "aerial",
+      "ms": 60329,
+      "errors": [],
+      "drawCalls": 250,
+      "triangles": 58474,
+      "loadedChunks": 25
+    },
+    {
+      "name": "village",
+      "ms": 182279,
+      "errors": [],
+      "drawCalls": 359,
+      "triangles": 192144,
+      "loadedChunks": 25
+    },
+    {
+      "name": "waterfall",
+      "ms": 13992,
+      "errors": [],
+      "drawCalls": 286,
+      "triangles": 83050,
+      "loadedChunks": 25
+    },
+    {
+      "name": "volcanic",
+      "ms": 9610,
+      "errors": [],
+      "drawCalls": 438,
+      "triangles": 59156,
+      "loadedChunks": 25
+    },
+    {
+      "name": "night",
+      "ms": 17618,
+      "errors": [],
+      "drawCalls": 369,
+      "triangles": 199860,
+      "loadedChunks": 25
+    },
+    {
+      "name": "mount",
+      "ms": 124375,
+      "errors": [],
+      "drawCalls": 428,
+      "triangles": 219530,
+      "loadedChunks": 25
+    },
+    {
+      "name": "glider",
+      "ms": 87806,
+      "errors": [],
+      "drawCalls": 209,
+      "triangles": 131282,
+      "loadedChunks": 25
+    },
+    {
+      "name": "map",
+      "ms": 46697,
+      "errors": [],
+      "drawCalls": 373,
+      "triangles": 200230,
+      "loadedChunks": 25
+    }
+  ],
+  "playtest": {},
+  "errors": []
+}
