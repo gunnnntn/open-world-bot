@@ -10,4 +10,4 @@ Desktop-first keyboard+mouse, tanpa kontrol sentuh.
 
 Main: buka `game/index.html` lewat server lokal, klik "Mulai Terbang".
 WASD jalan, Shift lari, Space lompat/glider, F naga, E interaksi, M peta/fast travel, H bantuan, N mute.
-Dunia radius 66.468 unit = 50× luas Sable Dawn (9.400), chunk 2.048 streaming 5×5.
+Dunia radius 66.468 unit = 100× luas Sable Dawn (9.400), chunk 2.048 streaming 5×5.

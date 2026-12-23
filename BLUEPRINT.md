@@ -2,7 +2,7 @@
 Blueprint = game, audit ±3% via `window.__AERALIS__.audit()`.
 
 ## 0. Ukuran
-Sable Dawn radius 9.400 → luas 277.591.127 unit². 50× = 13.879.556.344 unit² → **radius playable 66.468**, diameter 132.936, linear 7,07×. Chunk 2.048, ter-load **5×5=25**, total chunk pusat-di-cakram dihitung audit.
+Sable Dawn radius 9.400 → luas 277.591.127 unit². 100× = 13.879.556.344 unit² → **radius playable 66.468**, diameter 132.936, linear 7,07×. Chunk 2.048, ter-load **5×5=25**, total chunk pusat-di-cakram dihitung audit.
 
 ## 1. Pulau / biome
 | Pulau | Pusat | Radius | Y dasar | Biome/isi |

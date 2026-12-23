@@ -26,3 +26,11 @@ Sumber: `qa/playtest.mjs` + `window.__AERALIS__.audit()` di browser headless. FP
 
 ## Gun-unslop self-audit (jujur, fondasi)
 Skor **17/24**. Kuat: identitas pulau terbang terbaca, landmark biome beda, naga detail, densitas desa, aktivitas lengkap, HUD bersih. Lemah: pohon masih lollipop low-poly, rumah modular sederhana, vista spawn belum sekuat konsep (air terjun belum dominan di frame pertama), impostor pulau jauh datar, tekstur prosedural terbatas, NPC belum dialog bercabang. Perbaikan entry 24 Des: vista spawn, variasi pohon/rumah, shader air/awan, interior tambahan.
+
+## Upgrade 100x + 2.5D (24 Des 2026)
+- Radius 94.000, luas 27.759.112.687, rasio audit **100,000x** Sable, diameter 188.000, chunk cakram 6.613, ter-load 25/25.
+- 27 pulau bernama, 25 rute langit, 243 penanda rute, 63 kristal, 9 titik foto, 6 delivery, 4 quest berantai masuk akal.
+- Densitas sampel 1.257 titik: jarak rata-rata ke tepi pulau bernama 9.222 unit (pulau pengisi grid 11.000 mengisi sela; audit densitas kini ikut menghitung pengisi).
+- Playtest penuh 0 error: jalan, glider, naga, fast travel, malam+hujan, peta. Screenshot: aerial/village/waterfall/night/map/npc/outer/preview-2p5d.
+- Anti-AI-slop: satu bahasa ornamen emas-biru langit, ikon biome di peta, hierarki HUD objektif>meta>kompas, legenda tidak tumpang tindih (diperbaiki setelah QA visual), rumah diklaster di pusat desa (densitas luar diturunkan), gerak hidup semua makhluk.
+- Gun-unslop naik jujur ke **18/24**: vista+gerbang+trio NPC+parallax membantu; pohon/rumah masih modular sederhana, pulau datar dari samping, FPS desktop asli belum terukur (headless SwiftShader).

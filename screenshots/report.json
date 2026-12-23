@@ -1,0 +1,22 @@
+{
+  "shots": [
+    {
+      "name": "map",
+      "ms": 19646,
+      "errors": [],
+      "drawCalls": 552,
+      "triangles": 218394,
+      "loadedChunks": 25
+    },
+    {
+      "name": "npc",
+      "ms": 29874,
+      "errors": [],
+      "drawCalls": 386,
+      "triangles": 203144,
+      "loadedChunks": 25
+    }
+  ],
+  "playtest": {},
+  "errors": []
+}

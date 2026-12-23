@@ -91,3 +91,12 @@ Mayoritas entry berupa: arena/peta datar satu biome, aset primitif generik (kota
 | Struktur aktivitas pemenang: race ring, collectible, delivery, foto, quest ber-marker+reward | Balap 8 cincin langit berurutan+timer, 39 kristal (30 tersebar + 9 jejak spawn), delivery antar-pulau berantai, 5 titik foto landmark, quest sapa warga — semua beacon marker + skor reward + toast |
 | Sinyal poles: bayangan, fog kedalaman, animasi idle, suara | Shadow mengikuti pemain, fog berlapis, NPC/hewan animasi, soundscape prosedural |
 Semua pola adalah bahasa visual/struktur umum genre, digambar & dikode ulang dari nol dengan identitas kepulauan langit orisinal.
+
+## Upgrade 100x + tampilan 2.5D (24 Des 2026, arahan Gun)
+- Ukuran: radius 94.000, luas 27.759.112.700 unit2 = 100,000x Sable Dawn (277.591.127), linear 10x.
+- Isi map (riset POI density): traversal speed menentukan skala; landmark terlihat dari banyak zona; jarak antar hal menarik dibatasi. 27 pulau bernama (14 pulau luar baru: kota pelabuhan, taman bunga, perpustakaan awan, kebun teh, observatorium, desa kincir, tambang kristal ungu, kuil matahari, pelabuhan paus, hutan pinus aurora, pasar malam, air terjun raksasa, benteng awan, ladang lavender) + pulau pengisi grid 11.000 (78% terisi) + 25 rute langit berpenanda melayang + garis rute di peta.
+- Tampilan map: ikon biome per pulau, legenda, kompas mawar, skala, garis rute putus-putus, minimap bundar utara-di-atas.
+- NPC: tes siluet — variasi tinggi/anak, syal, ransel+gulungan, celemek, topi cap, rambut panjang, janggut, kacamata, hijab, topi jerami, rok, sayap; palet kulit 6, kain 12.
+- 2.5D look, dunia 3D asli: kamera telephoto FOV 36 (ortho-leaning), flat-shading semua material, 3 lapis siluet pulau parallax, warna painterly disiplin, diorama. Traversal/glider/naga tetap 3D bebas.
+- Animasi realistis: naga kepak sayap+ekor bergelombang+leher/kepala+bob+banking; paus ekor/sirip; ubur-ubur denyut; burung/kupu kepak; NPC jalan/duduk/kerja/lambai/payung hujan; rumput+kanopi pohon goyang angin (shader); air terjun mengalir; awan melayang; kapal udara bob+roll+propeller; bendera/jemuran berkibar.
+- Quest masuk akal: Tabib Sari (daun jamur obat), Pak Bram (lensa mercusuar), Lila kartografer (foto air terjun raksasa), Festival Angin (balap cincin) — pemberi+alasan+tujuan+hadiah+dialog selesai. Delivery antar kota/pasar malam ditambah.
