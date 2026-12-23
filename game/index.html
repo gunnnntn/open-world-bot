@@ -313,7 +313,7 @@ function buildChunk(cx,cz,ring){
  const L={house:[],houseC:[],roof:[],roofC:[],win:[],chim:[],trunk:[],canopy:[],canopyC:[],pine:[],frond:[],
   mushS:[],mushC:[],mushCC:[],crys:[],crysB:[],crysP:[],rock:[],grass:[],lampP:[],lampH:[],fence:[],
   crate:[],drum:[],bench:[],stall:[],stallR:[],stallRC:[],sign:[],signP:[],pole:[],cloth:[],clothC:[],
-  crop:[],cactus:[],pillar:[],floatR:[],floatC:[],puddle:[],root:[]};
+  crop:[],cactus:[],pillar:[],floatR:[],floatC:[],puddle:[],root:[],branch:[],bush:[],bushC:[],fern:[],fernC:[],log:[],bamboo:[],flower:[],flowerC:[]};
  const put=(arr,x,y,z,sx,sy,sz,ry=0,rx=0,rz=0)=>arr.push({x,y,z,sx,sy,sz,ry,rx,rz});
  const slopeOk=(x,z,g)=>{const e=26,gx=groundAt(x+e,z),gz=groundAt(x,z+e);
    return gx&&gz&&Math.abs(gx.y-g.y)<15&&Math.abs(gz.y-g.y)<15};
@@ -338,29 +338,109 @@ function buildChunk(cx,cz,ring){
   if(R()<.3)put(L.drum,x-w*.62,g.y+4.4,z+d*.35,5.6,8.8,5.6);
   if(R()<.35)for(let i=0;i<5;i++)put(L.crop,x-w*.8,g.y+1.6,z-14+i*7,26,3.2,4.4,ry);
  }
- /* pohon / flora / kristal / batu */
- const treeAttempts=ring===2?100:ring===1?190:260;
+ /* pohon / flora / kristal / batu — hutan padat berlapis, spesies per biome (Gun 24 Des:
+    pohon seragam + tidak ada yang besar + hutan tidak padat = diperbaiki total) */
+ const CANOPY_PAL={forest:[0x3f7a34,0x4d8a3a,0x5da244,0x74b04a,0x2e6630,0x8fbf5e],
+  rainforest:[0x1e6b2e,0x2e7a3a,0x3f9148,0x57b04a,0x256b30,0x74c254],
+  village:[0x4d8a3a,0x5da244,0x74b04a,0xf2a8c8,0xe8873a,0x8fbf5e],
+  mushroom:[0x2e6b4a,0x3d7a52,0x57a86a,0x7fe8d8],
+  savana:[0x8aa84a,0xa8b85a,0x7a9a3e,0xc2b068],
+  lake:[0x4d9a4a,0x57b04a,0x74c254,0x3f8a3a],
+  ruins:[0x5da244,0x74b04a,0x4d8a3a,0xa8c86a],
+  snow:[0x2a5a44,0x356b52,0x1e4a38]};
+ const DENS={rainforest:.97,forest:.95,mushroom:.85,snow:.78,ruins:.6,lake:.55,karst:.3,
+  lighthouse:.4,savana:.38,village:.34,market:.3,fishing:.34};
+ const pickPal=(b)=>{const pal=CANOPY_PAL[b]||CANOPY_PAL.forest;return pal[(R()*pal.length)|0]};
+ const branchSet=(x,y,z,th,tw,n,spread)=>{for(let i=0;i<n;i++){const a=R()*Math.PI*2,tilt=.55+R()*.55,
+   bl=th*(.34+R()*.3);
+   put(L.branch,x+Math.cos(a)*bl*.32,y+th*(.62+R()*.3),z+Math.sin(a)*bl*.32,
+     tw*.42,bl,tw*.42,a,Math.sin(a)*tilt,Math.cos(a)*tilt)}};
+ const canopyBlobs=(x,y,z,cw,b,n,flat)=>{for(let i=0;i<n;i++){const a=R()*Math.PI*2,d=i?cw*(.22+R()*.3):0,
+   w=cw*(i?.5+R()*.45:1);
+   put(L.canopy,x+Math.cos(a)*d,y+(i?(R()-.25)*cw*.34:0),z+Math.sin(a)*d,
+     w,w*(flat||.62)*(0.8+R()*.45),w*(0.82+R()*.36),R()*3,(R()-.5)*.3,(R()-.5)*.3);
+   L.canopyC.push(pickPal(b))}};
+ const giantTree=(x,z,g,b)=>{const th=155+R()*85,tw=24+R()*16,cw=145+R()*80;
+   put(L.trunk,x,g.y+th/2-4,z,tw,th,tw,0,0,(R()-.5)*.05);
+   for(let i=0;i<6;i++){const a=i/6*Math.PI*2+R()*.5;
+     put(L.root,x+Math.cos(a)*tw*.85,g.y+9,z+Math.sin(a)*tw*.85,7,34,13,a,Math.sin(a)*.5,Math.cos(a)*.5)}
+   branchSet(x,g.y,z,th,tw,ring===2?3:6,.9);
+   canopyBlobs(x,g.y+th+cw*.16,z,cw,b,ring===2?3:6,.58);
+   rec.trees.push({x,z});rec.giants=(rec.giants||0)+1};
+ const treeAttempts=ring===2?280:ring===1?640:1250;
  for(let i=0;i<treeAttempts;i++){const x=ox+(R()-.5)*CHUNK,z=oz+(R()-.5)*CHUNK,g=groundAt(x,z);
-  if(!g||g.edge<.3||distPath(x,z)<15||isWaterAt(x,z,g)||Math.hypot(x-700,z-520)<310)continue;const b=g.island.biome,s=.75+R()*.8;
-  if(b==='crystaldesert'){if(R()<.4){put(L.crys,x,g.y+24*s,z,20*s,58*s,20*s,R()*3,(R()-.5)*.5,(R()-.5)*.5);rec.trees.push({x,z})}
-    else if(R()<.5)put(L.cactus,x,g.y+15*s,z,10*s,31*s,10*s);continue}
-  if(b==='volcano'){if(R()<.5)put(L.rock,x,g.y+4,z,16*s,13*s,16*s,R()*3);continue}
-  if(b==='karst'){if(R()<.5){put(L.crysB,x,g.y+16*s,z,14*s,42*s,14*s,R()*3,(R()-.5)*.4,(R()-.5)*.4);rec.trees.push({x,z})}
-    else put(L.rock,x,g.y+8,z,22*s,26*s,22*s,R()*3);continue}
-  if(b==='mushroom'&&R()<.62){put(L.mushS,x,g.y+11*s,z,9*s,22*s,9*s);
-    put(L.mushC,x,g.y+24*s,z,30*s,13*s,30*s);L.mushCC.push([0x7fe8d8,0xb78cff,0xffa8d8,0x8fd8ff][(R()*4)|0]);
+  if(!g||g.edge<.26||distPath(x,z)<16||isWaterAt(x,z,g)||Math.hypot(x-700,z-520)<310)continue;const b=g.island.biome;
+  if(b==='crystaldesert'){if(R()<.4){put(L.crys,x,g.y+24,z,20,58,20,R()*3,(R()-.5)*.5,(R()-.5)*.5);rec.trees.push({x,z})}
+    else if(R()<.5)put(L.cactus,x,g.y+15,z,10,31,10);continue}
+  if(b==='volcano'){if(R()<.5)put(L.rock,x,g.y+4,z,16,13,16,R()*3);
+    else if(R()<.22){const th=26+R()*30;put(L.trunk,x,g.y+th/2,z,4.5,th,4.5,0,0,(R()-.5)*.35);
+      branchSet(x,g.y,z,th,4.5,3,.8)}continue}
+  if(b==='karst'){if(R()<.5){put(L.crysB,x,g.y+16,z,14,42,14,R()*3,(R()-.5)*.4,(R()-.5)*.4);rec.trees.push({x,z})}
+    else put(L.rock,x,g.y+8,z,22,26,22,R()*3);continue}
+  /* gerbang densitas + rumpun (grove/clearing) supaya padat tapi tidak rata karpet */
+  const grove=fbm(x*.0009+31,z*.0009);
+  if(R()>(DENS[b]??.4)*(grove<.32?.25:grove>.68?1.15:.8))continue;
+  if((b==='village'||b==='market'||b==='fishing')&&g.d<g.island.r*.4&&R()<.62)continue;
+  if(b==='ruins'&&R()<.16){put(L.pillar,x,g.y+15,z,11,31,11,R()*.4);continue}
+  /* raksasa kuno landmark — jarang, jauh dari jalan */
+  if((b==='rainforest'||b==='forest'||b==='ruins'||b==='mushroom')&&R()<.016&&distPath(x,z)>175){
+    giantTree(x,z,g,b);continue}
+  if(b==='mushroom'&&R()<.6){const gs=R()<.14?2.6+R()*1.6:.6+R()*1.1;
+    put(L.mushS,x,g.y+11*gs,z,9*gs,22*gs,9*gs);
+    put(L.mushC,x,g.y+24*gs,z,30*gs,13*gs,30*gs);L.mushCC.push([0x7fe8d8,0xb78cff,0xffa8d8,0x8fd8ff][(R()*4)|0]);
     rec.trees.push({x,z});continue}
-  if(b==='ruins'&&R()<.3){put(L.pillar,x,g.y+15*s,z,11,31*s,11,R()*.4);continue}
-  if((b==='village'||b==='market'||b==='fishing')&&g.d<g.island.r*.4&&R()<.55)continue; /* taman kota jarang */
-  const th=(b==='rainforest'?46:b==='savana'?30:32)*s;
-  put(L.trunk,x,g.y+th/2,z,(b==='savana'?5:6.5)*s,th,(b==='savana'?5:6.5)*s,0,0,(R()-.5)*.12);
-  if(b==='snow')put(L.pine,x,g.y+th+13*s,z,30*s,44*s,30*s);
-  else if(b==='lake'||b==='fishing'){put(L.frond,x,g.y+th+3*s,z,37*s,9*s,37*s,R()*3,.14,.1)}
-  else{const cw=(b==='savana'?52:b==='rainforest'?44:34)*s;
-    const cc=b==='savana'?0x8aa84a:b==='mushroom'?0x2e6b4a:(R()<.14?0xf2a8c8:R()<.1?0xe8873a:[0x4d8a3a,0x5da244,0x3f7a34,0x74b04a][(R()*4)|0]);
-    put(L.canopy,x,g.y+th+cw*.2,z,cw,cw*.66,cw,R()*3);L.canopyC.push(cc);
-    put(L.canopy,x+cw*.3,g.y+th+cw*.42,z+cw*.16,cw*.62,cw*.5,cw*.62,R()*3);L.canopyC.push(cc)}
+  if(b==='snow'){const th=(R()<.06?120+R()*45:38+Math.pow(R(),1.4)*72),tw=5+th*.045;
+    put(L.trunk,x,g.y+th*.22,z,tw,th*.45,tw);
+    const layers=ring===2?2:3;
+    for(let k=0;k<layers;k++){const f=k/(layers-1||1);
+      const pw=Math.max(13,(36-th*.05))*(1-f*.55);
+      put(L.pine,x,g.y+th*(.42+f*.42),z,pw,th*.52,pw)}
+    rec.trees.push({x,z});continue}
+  if((b==='lake'||b==='fishing')&&R()<.55){const th=34+R()*30,lean=(R()-.5)*.4;
+    put(L.trunk,x,g.y+th/2,z,5.5,th,5.5,0,lean*.6,lean);
+    const tx=x-Math.sin(lean)*th*.5,tz=z+Math.sin(lean*.6)*th*.5;
+    for(let k=0;k<(ring===2?3:6);k++){const a=k/6*Math.PI*2+R()*.6;
+      put(L.frond,tx+Math.cos(a)*13,g.y+th+2,tz+Math.sin(a)*13,30+R()*12,7,13,a,.32,.18)}
+    rec.trees.push({x,z});continue}
+  if(b==='savana'){const th=26+R()*22;
+    put(L.trunk,x,g.y+th/2,z,6,th,6,0,0,(R()-.5)*.18);
+    branchSet(x,g.y,z,th,6,ring===2?2:4,1);
+    canopyBlobs(x,g.y+th+7,z,58+R()*34,b,ring===2?2:3,.3);
+    rec.trees.push({x,z});continue}
+  if(b==='rainforest'&&R()<.16){const n=4+(R()*5|0);
+    for(let k=0;k<n;k++){const bx=x+(R()-.5)*22,bz=z+(R()-.5)*22,th=44+R()*40;
+      put(L.bamboo,bx,g.y+th/2,bz,2.6,th,2.6,0,(R()-.5)*.12,(R()-.5)*.12)}
+    canopyBlobs(x,g.y+58+R()*26,z,34+R()*18,b,2,.55);
+    rec.trees.push({x,z});continue}
+  /* broadleaf umum: ukuran lognormal, cabang, kanopi multi-blob */
+  const s=.5+Math.pow(R(),1.55)*2.15,th=(b==='rainforest'?48:36)*s,tw=(4.6+s*3.4);
+  put(L.trunk,x,g.y+th/2-1,z,tw,th,tw,R()*3,(R()-.5)*.07,(R()-.5)*.1);
+  if(ring<2)branchSet(x,g.y,z,th,tw,2+(R()*3|0),.8);
+  const cw=(b==='rainforest'?46:36)*s*(0.85+R()*.4);if(cw>72&&distPath(x,z)<52)continue;
+  canopyBlobs(x,g.y+th+cw*.18,z,cw,b,ring===2?2:3+(R()*3|0),.62);
   rec.trees.push({x,z})}
+ /* lapisan bawah hutan: semak, pakis, anakan, kayu tumbang, bunga — tanah tidak kosong */
+ const underAttempts=ring===2?140:ring===1?620:1600;
+ for(let i=0;i<underAttempts;i++){const x=ox+(R()-.5)*CHUNK,z=oz+(R()-.5)*CHUNK,g=groundAt(x,z);
+  if(!g||g.edge<.3||distPath(x,z)<11||isWaterAt(x,z,g)||Math.hypot(x-700,z-520)<300)continue;const b=g.island.biome;
+  if(b==='crystaldesert'||b==='volcano')continue;
+  const grove=fbm(x*.0009+31,z*.0009);
+  if(R()>(DENS[b]??.4)*(grove<.32?.3:1))continue;
+  const t=R();
+  if(t<.42){const w=11+R()*17;put(L.bush,x,g.y+w*.3,z,w,w*.62,w*(0.8+R()*.4),R()*3);
+    L.bushC.push(pickPal(b));
+    if(R()<.5){put(L.bush,x+(R()-.5)*w,g.y+w*.42,z+(R()-.5)*w,w*.6,w*.45,w*.6,R()*3);L.bushC.push(pickPal(b))}}
+  else if(t<.68){const w=9+R()*13;put(L.fern,x,g.y+w*.22,z,w,w*.5,w,R()*3);
+    L.fernC.push([0x3f9148,0x57b04a,0x2e7a3a,0x74c254][(R()*4)|0])}
+  else if(t<.8){const th=9+R()*15;put(L.trunk,x,g.y+th/2,z,2.4,th,2.4,0,0,(R()-.5)*.15);
+    canopyBlobs(x,g.y+th+5,z,13+R()*9,b,2,.65);rec.trees.push({x,z})}
+  else if(t<.88&&distPath(x,z)>15){const len=22+R()*30;
+    put(L.log,x,g.y+2.6,z,5.5,len,5.5,R()*3,0,Math.PI/2+(R()-.5)*.12);
+    if(R()<.6)canopyBlobs(x+(R()-.5)*len*.5,g.y+6,z+(R()-.5)*8,10+R()*7,b,1,.6)}
+  else if(t<.95){for(let k=0;k<3;k++){put(L.flower,x+(R()-.5)*16,g.y+2.2,z+(R()-.5)*16,2.6,2.6,2.6);
+      L.flowerC.push([0xffa8d8,0xffe08a,0xff8a6a,0xb78cff,0xffffff][(R()*5)|0])}}
+  else{const gs=.35+R()*.5;put(L.mushS,x,g.y+11*gs,z,9*gs,22*gs,9*gs);
+    put(L.mushC,x,g.y+24*gs,z,30*gs,13*gs,30*gs);L.mushCC.push([0xffa8d8,0xffe08a,0x8fd8ff][(R()*3)|0])}}
  for(let i=0;i<70;i++){const x=ox+(R()-.5)*CHUNK,z=oz+(R()-.5)*CHUNK,g=groundAt(x,z);
   if(g&&g.edge>.12)put(L.rock,x,g.y+2.5,z,7+R()*17,6+R()*12,7+R()*17,R()*3,R(),R())}
  /* rumput ring dekat */
@@ -409,7 +489,12 @@ function buildChunk(cx,cz,ring){
  add(GEO.prism,M.std(0xffffff),L.roof,L.roofC);
  add(GEO.box,windowMat,L.win,null,false);
  add(GEO.box,MAT.rockDark,L.chim);
- add(GEO.cyl,MAT.trunk,L.trunk);add(GEO.ico0,M.flat(0xffffff),L.canopy,L.canopyC,false);
+ add(GEO.cyl,MAT.trunk,L.trunk);add(GEO.cylThin,MAT.trunk,L.branch,null,false);
+ add(GEO.ico0,M.flat(0xffffff),L.canopy,L.canopyC,false);
+ add(GEO.ico0,M.flat(0xffffff),L.bush,L.bushC,false);
+ add(GEO.cone,M.flat(0xffffff),L.fern,L.fernC,false);
+ add(GEO.cyl,MAT.trunkPale,L.log,null,false);add(GEO.cylThin,M.flat(0x7ab85a),L.bamboo,null,false);
+ add(GEO.sph,M.flat(0xffffff),L.flower,L.flowerC,false);
  add(GEO.cone,MAT.pine,L.pine,null,false);add(GEO.cone,MAT.palm,L.frond,null,false);
  add(GEO.cyl,MAT.mushStem,L.mushS);add(GEO.sph,MAT.glowCap,L.mushC,L.mushCC);
  add(GEO.crystal,MAT.crystal,L.crys);add(GEO.crystal,MAT.crystalBlue,L.crysB);add(GEO.crystal,MAT.crystalPink,L.crysP);
@@ -1821,7 +1906,9 @@ const SHOTS={
  spirit:{monster:'Silir',monsterY:72,monsterD:320,p:[250,null,1050],yaw:-2.28,pitch:.1,dist:190,time:16.9,weather:'clear'},
  golem:{monster:'Penjaga',monsterY:72,monsterD:690,p:[18400,null,9900],yaw:-2.4,pitch:.14,dist:300,time:16.8,weather:'clear'},
  salamander:{monster:'Kawah',monsterY:8,monsterD:430,p:[14200,null,-25400],yaw:-2.4,pitch:.16,dist:250,time:17.2,weather:'clear'},
- sprite:{monster:'Lentera',monsterY:80,monsterD:235,p:[-15600,null,-11300],yaw:-2.4,pitch:.12,dist:155,time:17.6,weather:'clear'}};
+ sprite:{monster:'Lentera',monsterY:80,monsterD:235,p:[-15600,null,-11300],yaw:-2.4,pitch:.12,dist:155,time:17.6,weather:'clear'},
+ forest:{p:[-12700,null,36800],yaw:-2.35,pitch:.34,dist:760,time:10.2,weather:'clear'},
+ forestground:{p:[-12400,null,36500],yaw:-2.35,pitch:.07,dist:150,time:10.2,weather:'clear'}};
 function applyShot(shotName){const s=SHOTS[shotName];if(!s)return;started=true;paused=false;player.mode='walk';player.gliding=false;mapOpen=!!s.map;mapWrap.style.display=s.map?'flex':'none';
  document.getElementById('menu').style.display='none';
  timeOfDay=s.time;weather=s.weather;window.__weather=s.weather;wetness=s.weather==='rain'?.9:0;

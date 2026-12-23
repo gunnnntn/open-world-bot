@@ -79,3 +79,16 @@ Monster bernama per habitat (sapa lore sekali saat <1.500 m, terikat quest):
 - **Penjaga Tambang** (golem kristal, Gurun Kristal, patroli) — bangun bila kristal diambil, peringatan Tabib Sari; lengan/kaki ayun jalan, inti kristal berputar.
 - **Kawah** (salamander bara, Bara Vulkanik, patroli) — sisik menyala sebelum gunung batuk; ekor gelombang, kaki scuttle.
 - **Lentera** (peri jamur, Hutan Jamur, hover) — penuntun kristal hijau; lompat-lompat, topi bergoyang, cahaya berdenyut.
+
+## Vegetasi & hutan padat (Gun 24 Des 03:53 WIB — pohon seragam/tidak ada besar/hutan tidak padat)
+- Spesies per biome: broadleaf bercabang multi-blob (hutan/desa/reruntuhan), emergent+bambu (hutan hujan),
+  pinus 3 lapis (salju, 6% raksasa 120–165 m), palem miring 6 pelepah (danau/nelayan),
+  akasia payung pipih (savana), jamur raksasa 2,6–4,2× (hutan jamur), pohon mati bercabang (vulkanik).
+- Ukuran lognormal 0,5–2,65× (tinggi ±18–127 m) + **raksasa kuno landmark 155–240 m**, kanopi 145–225 m,
+  akar banir 6, cabang 6 — peluang 1,6% di hutan hujan/hutan/reruntuhan/jamur, ≥175 m dari jalan.
+- Densitas per biome (hutan hujan .97, hutan .95, jamur .85, salju .78, desa .34) × rumpun noise
+  (grove padat/clearing); attempt chunk ring0 1.250 pohon + 1.600 lapisan bawah, ring1 640+620, ring2 280+140.
+- Lapisan bawah: semak, pakis, anakan, kayu tumbang, bunga, jamur kecil — tanah hutan tidak kosong.
+- Jalan tetap bersih: pohon ≥16 m, kanopi besar ≥52 m, raksasa ≥175 m, semak ≥11 m dari sumbu jalan.
+- Semua instanced (trunk/branch/canopy/bush/fern/log/bamboo/flower); audit hutan hujan: 7.343 pohon
+  ter-sample 25 chunk, pelanggaran 0, error 0, rasio dunia tetap 200,000×.
