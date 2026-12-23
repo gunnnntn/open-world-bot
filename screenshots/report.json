@@ -1,35 +1,11 @@
 {
   "shots": [
     {
-      "name": "village",
-      "ms": 19684,
+      "name": "spirit",
+      "ms": 32570,
       "errors": [],
-      "drawCalls": 543,
-      "triangles": 245656,
-      "loadedChunks": 25
-    },
-    {
-      "name": "map",
-      "ms": 20515,
-      "errors": [],
-      "drawCalls": 549,
-      "triangles": 245952,
-      "loadedChunks": 25
-    },
-    {
-      "name": "outer",
-      "ms": 18916,
-      "errors": [],
-      "drawCalls": 1140,
-      "triangles": 183286,
-      "loadedChunks": 25
-    },
-    {
-      "name": "aerial",
-      "ms": 23298,
-      "errors": [],
-      "drawCalls": 1346,
-      "triangles": 428534,
+      "drawCalls": 496,
+      "triangles": 252762,
       "loadedChunks": 25
     }
   ],

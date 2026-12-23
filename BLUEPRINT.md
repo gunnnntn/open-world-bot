@@ -69,3 +69,13 @@ Performa: streaming chunk antrian ≤3/frame saat main, dispose chunk jauh, inst
 ## Wajib / dilarang tema (C1)
 Wajib: dunia terukur+zoning; NPC bernama berkegiatan; quest masuk akal dunia; gerak hidup (angin/naga/air terjun/kunang).
 Dilarang: NPC patung; bangunan di laut awan/puncak tanpa penopang; quest template generik; pulau beda warna doang (tiap biome ornamen+makhluk khas); emoji jadi ikon; popup native.
+
+## 9. Naga angin BESAR + monster penghuni (Gun, 24 Des 03:23–03:26 WIB)
+Naga angin skala 2,25× model awal: panjang ±340 m diorama, bentang sayap ±370 m — dominan vs pemain (±11 m) dan rumah desa; kepala 1,28× bertanduk ganda+frill+brow, sisik pelat dua warna + cincin perut, sayap membran dua lapis oranye-merah berjari 4 + cakar sayap, ekor 8 segmen bergelombang per segmen + sirip ganda, pelana merah-emas + tas samping. Animasi: kepak + twist sayap, ekor undulasi fase, leher/kepala, banking halus (lerp) saat belok. Kamera mount jarak ≥330 agar terbaca; pemain duduk di pelana.
+Monster bernama per habitat (sapa lore sekali saat <1.500 m, terikat quest):
+- **Rokh Angin** (garuda raksasa, Savana Angin, lingkaran terbang r2.600) — bulu hadiah Festival Angin; sayap 2 sendi kepak berfase.
+- **Banaspati** (kura-kura pulau, Danau Langit, berenang lingkaran r1.900) — cangkang taman+pohon+pondok; sirip dayung, kepala menoleh.
+- **Silir** (roh angin, hub Desa Langit, hover) — pemandu cincin Festival Angin; 5 pita udara berputar.
+- **Penjaga Tambang** (golem kristal, Gurun Kristal, patroli) — bangun bila kristal diambil, peringatan Tabib Sari; lengan/kaki ayun jalan, inti kristal berputar.
+- **Kawah** (salamander bara, Bara Vulkanik, patroli) — sisik menyala sebelum gunung batuk; ekor gelombang, kaki scuttle.
+- **Lentera** (peri jamur, Hutan Jamur, hover) — penuntun kristal hijau; lompat-lompat, topi bergoyang, cahaya berdenyut.
